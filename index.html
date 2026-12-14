@@ -1421,6 +1421,60 @@
 
     sistemiBaslat();
 </script>
+<!-- Supabase JS SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<script>
+  const SUPABASE_URL = "https://digjsfmigulnukjbnqyg.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_ah4HQ3ZTkKAKrhLbN6YjCA__8cvbL8y";
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // Aktif oturumu tutmak için
+  let aktifKullanici = null;
+
+  // Kullanıcı adı ve şifre ile giriş kontrolü
+  async function girisYap(kullaniciAdi, sifre) {
+    const { data, error } = await db
+      .from("kullanicilar")
+      .select("id, kullanici_adi, abonelik_aktif")
+      .eq("kullanici_adi", kullaniciAdi.trim())
+      .eq("sifre", sifre)
+      .single();
+
+    if (error || !data) {
+      alert("Kullanıcı adı veya şifre hatalı.");
+      return null;
+    }
+
+    if (!data.abonelik_aktif) {
+      alert("Bu hesabın aboneliği aktif değil.");
+      return null;
+    }
+
+    aktifKullanici = data;
+    return data;
+  }
+
+  // Servis/teklif kaydını buluta kaydetme
+  async function kaydiBulutaKaydet(kayitObjesi) {
+    if (!aktifKullanici) {
+      alert("Önce giriş yapmalısınız.");
+      return;
+    }
+
+    const { error } = await db
+      .from("servis_kayitlari")
+      .insert([{
+        kullanici_id: aktifKullanici.id,
+        kayit_verisi: kayitObjesi
+      }]);
+
+    if (error) {
+      alert("Kayıt sırasında hata oluştu: " + error.message);
+    } else {
+      alert("Kayıt buluta eklendi.");
+    }
+  }
+</script>
 </body>
 </html>
