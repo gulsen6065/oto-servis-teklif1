@@ -462,7 +462,13 @@
 </style>
 </head>
 <body>
-
+<div id="giris-paneli" style="background:#1e293b; color:#fff; padding:10px 16px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-family:sans-serif;">
+  <span id="giris-durum">Giriş yapılmadı</span>
+  <input id="kadi-input" type="text" placeholder="Kullanıcı adı" style="padding:6px 8px; border-radius:4px; border:1px solid #475569; color:#000;">
+  <input id="sifre-input" type="password" placeholder="Şifre" style="padding:6px 8px; border-radius:4px; border:1px solid #475569; color:#000;">
+  <button type="button" onclick="girisYapEkrandan()" style="padding:6px 12px; border-radius:4px; border:none; background:#16a34a; color:#fff; cursor:pointer;">Giriş Yap</button>
+  <button type="button" id="cikis-btn" onclick="cikisYap()" style="display:none; padding:6px 10px; border-radius:4px; border:none; background:#dc2626; color:#fff; cursor:pointer;">Çıkış</button>
+</div>
 <div id="lisansEkrani">
     <div class="lisans-kutu">
         <div class="kilit-ikon" id="kilitIkon" onclick="adminSayac()">🔒</div>
@@ -1475,6 +1481,51 @@
       alert("Kayıt buluta eklendi.");
     }
   }
+    let aktifKullanici = null;
+
+async function girisYapEkrandan() {
+  const kadi = document.getElementById("kadi-input").value.trim();
+  const sifre = document.getElementById("sifre-input").value.trim();
+
+  if (!kadi || !sifre) {
+    alert("Lütfen kullanıcı adı ve şifre girin.");
+    return;
+  }
+
+  const { data, error } = await db
+    .from("kullanicilar")
+    .select("id, kullanici_adi, abonelik_aktif")
+    .eq("kullanici_adi", kadi)
+    .eq("sifre", sifre)
+    .maybeSingle();
+
+  if (error) {
+    alert("Giriş kontrolünde hata oluştu: " + error.message);
+    return;
+  }
+
+  if (!data) {
+    alert("Kullanıcı adı veya şifre hatalı.");
+    return;
+  }
+
+  if (!data.abonelik_aktif) {
+    alert("Bu hesabın aboneliği aktif değil.");
+    return;
+  }
+
+  aktifKullanici = data;
+  document.getElementById("giris-durum").textContent = "Aktif kullanıcı: " + data.kullanici_adi;
+  document.getElementById("cikis-btn").style.display = "inline-block";
+  alert("Giriş başarılı.");
+}
+
+function cikisYap() {
+  aktifKullanici = null;
+  document.getElementById("giris-durum").textContent = "Giriş yapılmadı";
+  document.getElementById("cikis-btn").style.display = "none";
+  document.getElementById("sifre-input").value = "";
+}
 </script>
 </body>
 </html>
