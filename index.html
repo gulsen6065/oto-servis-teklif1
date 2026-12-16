@@ -23,34 +23,35 @@
         padding: 20px;
     }
 
-    #lisansEkrani {
-        position: fixed;
-        top: 0; left: 0; width: 100%; height: 100%;
-        background: rgba(20, 25, 35, 0.96);
-        z-index: 9999;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: 20px;
-        box-sizing: border-box;
-    }
-
-    .lisans-kutu {
-        background: #fff;
-        padding: 35px;
+    #giris-paneli {
+        max-width: 540px;
+        margin: 40px auto;
+        background: #1e293b;
+        color: #fff;
+        padding: 22px;
         border-radius: 10px;
-        max-width: 450px;
-        width: 100%;
-        text-align: center;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-family: sans-serif;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.22);
     }
 
-    .kilit-ikon {
-        font-size: 48px;
-        cursor: pointer;
-        user-select: none;
-        display: inline-block;
-        margin-bottom: 10px;
+    .giris-satir {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    #giris-paneli input {
+        padding: 8px 10px;
+        border-radius: 4px;
+        border: 1px solid #475569;
+        color: #000;
+        background: #fff;
+        flex: 1;
+        min-width: 140px;
     }
 
     .lisans-durum-bandi {
@@ -94,15 +95,6 @@
         font-weight: bold;
     }
 
-    #adminPanel {
-        display: none;
-        margin-top: 20px;
-        border-top: 2px dashed #ccc;
-        background: #f8fafc;
-        padding: 15px;
-        border-radius: 6px;
-    }
-
     .container {
         max-width: 1050px;
         margin: 0 auto;
@@ -128,7 +120,7 @@
         font-weight: bold;
     }
 
-    input[type="text"], input[type="number"], select, textarea {
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
         width: 100%;
         padding: 10px;
         border: 1px solid var(--border-color);
@@ -410,7 +402,7 @@
             padding: 0;
             margin: 0;
         }
-        #lisansEkrani, .container, #musteriGecmisEkrani {
+        #giris-paneli, .container, #musteriGecmisEkrani {
             display: none !important;
         }
         #yazdirmaAlani {
@@ -462,49 +454,24 @@
 </style>
 </head>
 <body>
-<div id="giris-paneli" style="background:#1e293b; color:#fff; padding:10px 16px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-family:sans-serif;">
-  <span id="giris-durum">Giriş yapılmadı</span>
-  <input id="kadi-input" type="text" placeholder="Kullanıcı adı" style="padding:6px 8px; border-radius:4px; border:1px solid #475569; color:#000;">
-  <input id="sifre-input" type="password" placeholder="Şifre" style="padding:6px 8px; border-radius:4px; border:1px solid #475569; color:#000;">
-  <button type="button" onclick="girisYapEkrandan()" style="padding:6px 12px; border-radius:4px; border:none; background:#16a34a; color:#fff; cursor:pointer;">Giriş Yap</button>
-  <button type="button" id="cikis-btn" onclick="cikisYap()" style="display:none; padding:6px 10px; border-radius:4px; border:none; background:#dc2626; color:#fff; cursor:pointer;">Çıkış</button>
-</div>
-<div id="lisansEkrani">
-    <div class="lisans-kutu">
-        <div class="kilit-ikon" id="kilitIkon" onclick="adminSayac()">🔒</div>
-        <h2 style="margin-top: 0;">Sistem Aktivasyonu Gerekli</h2>
-        <p id="lisansMesaj" style="color: #555; font-size: 0.95em;">
-            İnternet saati doğrulanıyor, lütfen bekleyin...
-        </p>
 
-        <div id="aktivasyonForm" style="display:none; margin-top: 20px;">
-            <input type="text" id="lisansKoduInput" placeholder="Aktivasyon Kodunuzu Girin (Örn: OTO-XXXX-XXXX)" style="text-align: center; font-weight: bold; letter-spacing: 1px; margin-bottom: 12px;">
-            <button class="btn btn-primary" style="width: 100%;" onclick="lisansDogrulaVeKaydet()">Lisansı Aktifleştir</button>
-            <p id="hataMesaji" style="color: #d32f2f; font-size: 0.85em; margin-top: 10px; font-weight: bold;"></p>
-        </div>
-
-        <div id="adminPanel">
-            <h4 style="margin: 0 0 10px 0; color: #1e293b;">🛠️ Yönetici Lisans Üretici</h4>
-            <div style="display: flex; gap: 8px; margin-bottom: 10px;">
-                <select id="uretimGun">
-                    <option value="30" selected>30 Günlük Deneme</option>
-                    <option value="7">7 Günlük Demo</option>
-                    <option value="365">365 Günlük Yıllık Abonelik</option>
-                </select>
-                <button class="btn" style="background: #0f172a; color: white;" onclick="yeniKodUret()">Kod Üret</button>
-            </div>
-            <input type="text" id="uretilenKod" readonly placeholder="Üretilen kod burada görünür" style="background: #e2e8f0; text-align: center; font-weight: bold; margin-bottom: 8px;">
-            <button class="btn" style="background: #16a34a; color: white; width: 100%; font-size: 0.85em;" onclick="uretilenKoduKopyala()">Kodu Kopyala</button>
-        </div>
+<div id="giris-paneli">
+    <h3 style="margin:0; color:#f8fafc;">🔐 Servis Girişi</h3>
+    <span id="giris-durum">Giriş yapılmadı</span>
+    <div class="giris-satir">
+        <input id="kadi-input" type="text" placeholder="Kullanıcı adı" autocomplete="username">
+        <input id="sifre-input" type="password" placeholder="Şifre" autocomplete="current-password">
+        <button type="button" id="giris-btn" onclick="girisYapEkrandan()" style="padding:8px 14px; border-radius:4px; border:none; background:#16a34a; color:#fff; font-weight:bold; cursor:pointer;">Giriş Yap</button>
     </div>
 </div>
 
 <div class="container" id="anaUygulama">
     <div class="lisans-durum-bandi">
-        <span><strong>Oto Servis Pro</strong> | Lisans Durumu: <span class="badge-aktif">AKTİF</span></span>
-        <div style="display:flex; align-items:center; gap:12px;">
-            <span id="kalanSureBilgisi">Kalan Süre: Hesaplanıyor...</span>
+        <span><strong>Oto Servis Pro</strong> | Abonelik Durumu: <span class="badge-aktif">AKTİF</span></span>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span id="kalanSureBilgisi">Abonelik: Aktif</span>
             <button class="btn btn-sm btn-save" onclick="sayfaGecis('gecmis')">📋 Geçmiş / Müşteri Sayfası</button>
+            <button type="button" id="cikis-btn" onclick="cikisYap()" style="display:none; padding:6px 10px; border-radius:4px; border:none; background:#dc2626; color:#fff; font-weight:bold; cursor:pointer;">Çıkış</button>
         </div>
     </div>
 
@@ -737,12 +704,118 @@
 
 <div id="yazdirmaAlani"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-    const GIZLI_IMZA = "OTO_SAAS_2026_X9";
-    let gercekInternetZamaniMs = null;
-    let tiklamaSayisi = 0;
+    const SUPABASE_URL = "https://digjsfmigulnukjbnqyg.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_ah4HQ3ZTkKAKrhLbN6YjCA__8cvbL8y";
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let aktifKullanici = null;
+    let kalemler = [];
+
+    function yetkiliMi() {
+        return Boolean(aktifKullanici && aktifKullanici.id && aktifKullanici.abonelik_aktif);
+    }
+
+    function arayuzKilidiniGuncelle() {
+        const girisPaneli = document.getElementById("giris-paneli");
+        const ana = document.getElementById("anaUygulama");
+        const gecmis = document.getElementById("musteriGecmisEkrani");
+        const durumSpan = document.getElementById("giris-durum");
+        const cikisBtn = document.getElementById("cikis-btn");
+        const sureBilgi = document.getElementById("kalanSureBilgisi");
+
+        if (yetkiliMi()) {
+            girisPaneli.style.display = "none";
+            ana.style.display = "block";
+            gecmis.style.display = "none";
+            if (durumSpan) durumSpan.textContent = "Aktif kullanıcı: " + aktifKullanici.kullanici_adi;
+            if (cikisBtn) cikisBtn.style.display = "inline-block";
+            if (sureBilgi) sureBilgi.textContent = "Kullanıcı: " + aktifKullanici.kullanici_adi;
+            hesapla();
+        } else {
+            girisPaneli.style.display = "flex";
+            ana.style.display = "none";
+            gecmis.style.display = "none";
+            if (durumSpan) durumSpan.textContent = "Giriş yapılmadı";
+            if (cikisBtn) cikisBtn.style.display = "none";
+        }
+    }
+
+    async function girisYap(kullaniciAdi, sifre) {
+        const { data, error } = await db
+            .from("kullanicilar")
+            .select("id, kullanici_adi, abonelik_aktif")
+            .eq("kullanici_adi", kullaniciAdi.trim())
+            .eq("sifre", sifre)
+            .maybeSingle();
+
+        if (error) {
+            alert("Giriş kontrolünde hata oluştu: " + error.message);
+            return null;
+        }
+
+        if (!data) {
+            alert("Kullanıcı adı veya şifre hatalı.");
+            return null;
+        }
+
+        if (!data.abonelik_aktif) {
+            alert("Bu hesabın aboneliği aktif değil.");
+            return null;
+        }
+
+        aktifKullanici = data;
+        sessionStorage.setItem("oto_servis_aktif_kullanici", JSON.stringify(data));
+        arayuzKilidiniGuncelle();
+        alert("Giriş başarılı.");
+        return data;
+    }
+
+    async function girisYapEkrandan() {
+        const kadi = document.getElementById("kadi-input").value.trim();
+        const sifre = document.getElementById("sifre-input").value.trim();
+
+        if (!kadi || !sifre) {
+            alert("Lütfen kullanıcı adı ve şifre girin.");
+            return;
+        }
+
+        await girisYap(kadi, sifre);
+    }
+
+    function cikisYap() {
+        aktifKullanici = null;
+        sessionStorage.removeItem("oto_servis_aktif_kullanici");
+        document.getElementById("giris-durum").textContent = "Giriş yapılmadı";
+        document.getElementById("cikis-btn").style.display = "none";
+        document.getElementById("sifre-input").value = "";
+        arayuzKilidiniGuncelle();
+    }
+
+    async function kaydiBulutaKaydet(kayitObjesi) {
+        if (!yetkiliMi()) {
+            alert("Önce giriş yapmalısınız.");
+            arayuzKilidiniGuncelle();
+            return;
+        }
+
+        const { error } = await db
+            .from("servis_kayitlari")
+            .insert([{
+                kullanici_id: aktifKullanici.id,
+                kayit_verisi: kayitObjesi
+            }]);
+
+        if (error) {
+            alert("Kayıt sırasında hata oluştu: " + error.message);
+        } else {
+            alert("Kayıt buluta eklendi.");
+        }
+    }
 
     function onarimSekmeToggle() {
+        if (!yetkiliMi()) return;
         const icerik = document.getElementById("onarimSekmeIcerik");
         const ok = document.getElementById("onarimSekmeOk");
         if (icerik.classList.contains("acik")) {
@@ -755,6 +828,10 @@
     }
 
     function sayfaGecis(hedef) {
+        if (!yetkiliMi()) {
+            arayuzKilidiniGuncelle();
+            return;
+        }
         const ana = document.getElementById("anaUygulama");
         const gecmisSayfa = document.getElementById("musteriGecmisEkrani");
         if (hedef === "gecmis") {
@@ -769,156 +846,8 @@
         }
     }
 
-    async function internetSaatiGetir() {
-        try {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 3500);
-            const res = await fetch("https://timeapi.io/api/Time/current/zone?timeZone=Europe/Istanbul", { cache: "no-store", signal: controller.signal });
-            clearTimeout(timer);
-            if (res.ok) {
-                const data = await res.json();
-                const ms = new Date(data.dateTime).getTime();
-                if (!isNaN(ms)) return ms;
-            }
-        } catch (e) {}
-
-        try {
-            const controller2 = new AbortController();
-            const timer2 = setTimeout(() => controller2.abort(), 3500);
-            const res2 = await fetch("https://worldtimeapi.org/api/timezone/Europe/Istanbul", { cache: "no-store", signal: controller2.signal });
-            clearTimeout(timer2);
-            if (res2.ok) {
-                const data2 = await res2.json();
-                const ms2 = new Date(data2.datetime).getTime();
-                if (!isNaN(ms2)) return ms2;
-            }
-        } catch (e) {}
-
-        return Date.now();
-    }
-
-    function imzaOlustur(veri) {
-        let toplam = 0;
-        const birlesik = veri + "_" + GIZLI_IMZA;
-        for (let i = 0; i < birlesik.length; i++) {
-            toplam = ((toplam << 5) - toplam) + birlesik.charCodeAt(i);
-            toplam |= 0;
-        }
-        return Math.abs(toplam).toString(36).toUpperCase().padStart(6, '0');
-    }
-
-    function koduCoz(kod) {
-        try {
-            const temiz = kod.trim().toUpperCase();
-            const parcalar = temiz.split("-");
-            if (parcalar.length !== 3 || parcalar[0] !== "OTO") return null;
-
-            const zamanKodu = parcalar[1];
-            const gelenImza = parcalar[2];
-            const beklenenImza = imzaOlustur(zamanKodu);
-
-            if (gelenImza !== beklenenImza) return null;
-
-            const bitisMs = parseInt(zamanKodu, 36);
-            if (isNaN(bitisMs)) return null;
-
-            return bitisMs;
-        } catch (e) {
-            return null;
-        }
-    }
-
-    async function sistemiBaslat() {
-        const mesajAlani = document.getElementById("lisansMesaj");
-        const formAlani = document.getElementById("aktivasyonForm");
-
-        servisBilgisiYukle();
-        gecmisTablosunuGuncelle();
-
-        gercekInternetZamaniMs = await internetSaatiGetir();
-
-        const kayitliKod = localStorage.getItem("oto_servis_lisans");
-        if (kayitliKod) {
-            const bitisMs = koduCoz(kayitliKod);
-            if (bitisMs && bitisMs > gercekInternetZamaniMs) {
-                uygulamayiAc(bitisMs);
-                return;
-            } else {
-                mesajAlani.innerHTML = "<span style='color:#d32f2f; font-weight:bold;'>Deneme veya abonelik süreniz dolmuştur.</span><br>Kullanıma devam etmek için yeni aktivasyon kodunuzu girin.";
-                formAlani.style.display = "block";
-                return;
-            }
-        }
-
-        mesajAlani.innerText = "Aracı kullanmaya başlamak için aktivasyon kodunu girin veya kilit simgesine 5 kez tıklayıp kod üretin.";
-        formAlani.style.display = "block";
-    }
-
-    function lisansDogrulaVeKaydet() {
-        const girilenKod = document.getElementById("lisansKoduInput").value;
-        const hataAlani = document.getElementById("hataMesaji");
-
-        if (!gercekInternetZamaniMs) {
-            gercekInternetZamaniMs = Date.now();
-        }
-
-        const bitisMs = koduCoz(girilenKod);
-        if (!bitisMs) {
-            hataAlani.innerText = "Geçersiz veya hatalı aktivasyon kodu!";
-            return;
-        }
-
-        if (bitisMs <= gercekInternetZamaniMs) {
-            hataAlani.innerText = "Bu aktivasyon kodunun kullanım süresi dolmuş!";
-            return;
-        }
-
-        localStorage.setItem("oto_servis_lisans", girilenKod.trim().toUpperCase());
-        uygulamayiAc(bitisMs);
-    }
-
-    function uygulamayiAc(bitisMs) {
-        document.getElementById("lisansEkrani").style.display = "none";
-        document.getElementById("anaUygulama").style.display = "block";
-        document.getElementById("musteriGecmisEkrani").style.display = "none";
-
-        const kalanMs = bitisMs - gercekInternetZamaniMs;
-        const kalanGun = Math.ceil(kalanMs / (1000 * 60 * 60 * 24));
-        const bitisTarihiStr = new Date(bitisMs).toLocaleDateString('tr-TR');
-
-        document.getElementById("kalanSureBilgisi").innerHTML = `Kalan Süre: <strong>${kalanGun} Gün</strong> (Bitiş: ${bitisTarihiStr})`;
-        hesapla();
-    }
-
-    function adminSayac() {
-        tiklamaSayisi++;
-        if (tiklamaSayisi >= 5) {
-            document.getElementById("adminPanel").style.display = "block";
-            document.getElementById("kilitIkon").innerText = "🔓";
-        }
-    }
-
-    function yeniKodUret() {
-        const gun = parseInt(document.getElementById("uretimGun").value);
-        const bazZaman = gercekInternetZamaniMs || Date.now();
-        const bitisMs = bazZaman + (gun * 24 * 60 * 60 * 1000);
-
-        const zamanKodu = bitisMs.toString(36).toUpperCase();
-        const imza = imzaOlustur(zamanKodu);
-        const tamKod = `OTO-${zamanKodu}-${imza}`;
-
-        document.getElementById("uretilenKod").value = tamKod;
-    }
-
-    function uretilenKoduKopyala() {
-        const kod = document.getElementById("uretilenKod").value;
-        if (!kod) return;
-        navigator.clipboard.writeText(kod).then(() => {
-            alert("Lisans kodu kopyalandı: " + kod);
-        });
-    }
-
     function servisAyarToggle() {
+        if (!yetkiliMi()) return;
         const icerik = document.getElementById("servisAyarIcerik");
         const ok = document.getElementById("servisAyarOk");
         if (icerik.style.display === "none") {
@@ -931,6 +860,7 @@
     }
 
     function servisBilgisiKaydet() {
+        if (!yetkiliMi()) return;
         const veri = {
             adi: document.getElementById("servisAdi").value,
             tel: document.getElementById("servisTelefon").value,
@@ -951,9 +881,12 @@
         } catch (e) {}
     }
 
-    let kalemler = [];
-
     document.getElementById("hizliNot").addEventListener("keypress", function(e) {
+        if (!yetkiliMi()) {
+            e.preventDefault();
+            arayuzKilidiniGuncelle();
+            return;
+        }
         if (e.key === 'Enter') {
             e.preventDefault();
             parserInput(this.value);
@@ -962,6 +895,7 @@
     });
 
     function parserInput(metin) {
+        if (!yetkiliMi()) return;
         const ayirici = new RegExp("[,;\n]");
         let parcalar = metin.split(ayirici);
         parcalar.forEach(parca => {
@@ -981,6 +915,10 @@
     }
 
     function ekleHizliSablon(isim, tur1, fiyat1, tur2 = '', fiyat2 = 0) {
+        if (!yetkiliMi()) {
+            arayuzKilidiniGuncelle();
+            return;
+        }
         let yeniKalem = {
             id: Date.now() + Math.random(),
             isim: isim,
@@ -995,6 +933,7 @@
     }
 
     function kullaniciKalemEkle(isim, varsayilanFiyat) {
+        if (!yetkiliMi()) return;
         let yeniKalem = {
             id: Date.now() + Math.random(),
             isim: isim,
@@ -1008,12 +947,14 @@
     }
 
     function kalemSil(id) {
+        if (!yetkiliMi()) return;
         kalemler = kalemler.filter(k => k.id !== id);
         tabloyuGuncelle();
         hesapla();
     }
 
     function fiyatDegisti(id, alan, deger) {
+        if (!yetkiliMi()) return;
         let kalem = kalemler.find(k => k.id === id);
         if (kalem) {
             kalem[alan] = parseFloat(deger) || 0;
@@ -1022,6 +963,7 @@
     }
 
     function turDegisti(id, alan, deger) {
+        if (!yetkiliMi()) return;
         let kalem = kalemler.find(k => k.id === id);
         if (kalem) {
             kalem[alan] = deger;
@@ -1036,7 +978,7 @@
 
         kalemler.forEach(k => {
             let row = `<tr>
-                <td><input type="text" value="${k.isim.replace(/"/g, '&quot;')}" placeholder="Parça veya işlem adı" onchange="kalemIsimDegisti(${k.id}, this.value)"></td>
+                <td><input type="text" value="${k.isim.replace(/"/g, '"')}" placeholder="Parça veya işlem adı" onchange="kalemIsimDegisti(${k.id}, this.value)"></td>
                 <td>
                     <select onchange="turDegisti(${k.id}, 'tur1', this.value)">
                         <option value="Orijinal" ${k.tur1==='Orijinal'?'selected':''}>Orijinal</option>
@@ -1060,12 +1002,14 @@
     }
 
     function kalemIsimDegisti(id, yeniIsim) {
+        if (!yetkiliMi()) return;
         let kalem = kalemler.find(k => k.id === id);
-        if(kalem) kalem.isim = yeniIsim;
+        if (kalem) kalem.isim = yeniIsim;
         hesapla();
     }
 
     function hesapla() {
+        if (!yetkiliMi()) return;
         let araOri = 0;
         let araMua = 0;
 
@@ -1146,6 +1090,10 @@
     }
 
     function kopyala() {
+        if (!yetkiliMi()) {
+            arayuzKilidiniGuncelle();
+            return;
+        }
         let metin = document.getElementById("onizlemeMetni").innerText;
         navigator.clipboard.writeText(metin).then(() => {
             alert("Teklif metni panoya kopyalandı!");
@@ -1153,6 +1101,10 @@
     }
 
     function pdfYazdir() {
+        if (!yetkiliMi()) {
+            arayuzKilidiniGuncelle();
+            return;
+        }
         const servisAdi = document.getElementById("servisAdi").value.trim() || "OTO SERVİS FİYAT TEKLİF FORMU";
         const servisTel = document.getElementById("servisTelefon").value.trim();
         const servisAdres = document.getElementById("servisAdresIban").value.trim();
@@ -1241,6 +1193,13 @@
     }
 
     function teklifiGecmiseKaydet(sessiz = false) {
+        if (!yetkiliMi()) {
+            if (!sessiz) {
+                alert("Önce giriş yapmalısınız.");
+                arayuzKilidiniGuncelle();
+            }
+            return;
+        }
         if (kalemler.length === 0 && !sessiz) {
             alert("Kaydetmek için önce en az bir işlem veya parça ekleyin.");
             return;
@@ -1281,6 +1240,7 @@
     }
 
     function gecmisOdemeGuncelle(id, alan, deger) {
+        if (!yetkiliMi()) return;
         let gecmis = [];
         try {
             gecmis = JSON.parse(localStorage.getItem("oto_servis_gecmis")) || [];
@@ -1364,6 +1324,7 @@
     }
 
     function gecmisTeklifYukle(id) {
+        if (!yetkiliMi()) return;
         let gecmis = JSON.parse(localStorage.getItem("oto_servis_gecmis")) || [];
         const kayit = gecmis.find(g => g.id === id);
         if (!kayit) return;
@@ -1386,6 +1347,7 @@
     }
 
     function gecmisTeklifSil(id) {
+        if (!yetkiliMi()) return;
         let gecmis = JSON.parse(localStorage.getItem("oto_servis_gecmis")) || [];
         gecmis = gecmis.filter(g => g.id !== id);
         localStorage.setItem("oto_servis_gecmis", JSON.stringify(gecmis));
@@ -1393,6 +1355,7 @@
     }
 
     function gecmisiTemizle() {
+        if (!yetkiliMi()) return;
         if (confirm("Kayıtlı tüm teklif geçmişi silinsin mi?")) {
             localStorage.removeItem("oto_servis_gecmis");
             gecmisTablosunuGuncelle();
@@ -1400,6 +1363,10 @@
     }
 
     function csvIndir() {
+        if (!yetkiliMi()) {
+            arayuzKilidiniGuncelle();
+            return;
+        }
         const satirSonu = String.fromCharCode(10);
         let musteri = document.getElementById("musteriAdi").value || "Musteri";
         let musteriOdeme = document.getElementById("musteriOdemeDurumu").value;
@@ -1425,107 +1392,19 @@
         document.body.removeChild(link);
     }
 
-    sistemiBaslat();
-</script>
-<!-- Supabase JS SDK -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-  const SUPABASE_URL = "https://digjsfmigulnukjbnqyg.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_ah4HQ3ZTkKAKrhLbN6YjCA__8cvbL8y";
-  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-  // Aktif oturumu tutmak için
-  let aktifKullanici = null;
-
-  // Kullanıcı adı ve şifre ile giriş kontrolü
-  async function girisYap(kullaniciAdi, sifre) {
-    const { data, error } = await db
-      .from("kullanicilar")
-      .select("id, kullanici_adi, abonelik_aktif")
-      .eq("kullanici_adi", kullaniciAdi.trim())
-      .eq("sifre", sifre)
-      .single();
-
-    if (error || !data) {
-      alert("Kullanıcı adı veya şifre hatalı.");
-      return null;
+    function oturumuYukle() {
+        servisBilgisiYukle();
+        gecmisTablosunuGuncelle();
+        try {
+            const kayitli = JSON.parse(sessionStorage.getItem("oto_servis_aktif_kullanici"));
+            if (kayitli && kayitli.id && kayitli.abonelik_aktif) {
+                aktifKullanici = kayitli;
+            }
+        } catch (e) {}
+        arayuzKilidiniGuncelle();
     }
 
-    if (!data.abonelik_aktif) {
-      alert("Bu hesabın aboneliği aktif değil.");
-      return null;
-    }
-
-    aktifKullanici = data;
-    return data;
-  }
-
-  // Servis/teklif kaydını buluta kaydetme
-  async function kaydiBulutaKaydet(kayitObjesi) {
-    if (!aktifKullanici) {
-      alert("Önce giriş yapmalısınız.");
-      return;
-    }
-
-    const { error } = await db
-      .from("servis_kayitlari")
-      .insert([{
-        kullanici_id: aktifKullanici.id,
-        kayit_verisi: kayitObjesi
-      }]);
-
-    if (error) {
-      alert("Kayıt sırasında hata oluştu: " + error.message);
-    } else {
-      alert("Kayıt buluta eklendi.");
-    }
-  }
-    let aktifKullanici = null;
-
-async function girisYapEkrandan() {
-  const kadi = document.getElementById("kadi-input").value.trim();
-  const sifre = document.getElementById("sifre-input").value.trim();
-
-  if (!kadi || !sifre) {
-    alert("Lütfen kullanıcı adı ve şifre girin.");
-    return;
-  }
-
-  const { data, error } = await db
-    .from("kullanicilar")
-    .select("id, kullanici_adi, abonelik_aktif")
-    .eq("kullanici_adi", kadi)
-    .eq("sifre", sifre)
-    .maybeSingle();
-
-  if (error) {
-    alert("Giriş kontrolünde hata oluştu: " + error.message);
-    return;
-  }
-
-  if (!data) {
-    alert("Kullanıcı adı veya şifre hatalı.");
-    return;
-  }
-
-  if (!data.abonelik_aktif) {
-    alert("Bu hesabın aboneliği aktif değil.");
-    return;
-  }
-
-  aktifKullanici = data;
-  document.getElementById("giris-durum").textContent = "Aktif kullanıcı: " + data.kullanici_adi;
-  document.getElementById("cikis-btn").style.display = "inline-block";
-  alert("Giriş başarılı.");
-}
-
-function cikisYap() {
-  aktifKullanici = null;
-  document.getElementById("giris-durum").textContent = "Giriş yapılmadı";
-  document.getElementById("cikis-btn").style.display = "none";
-  document.getElementById("sifre-input").value = "";
-}
+    oturumuYukle();
 </script>
 </body>
 </html>
