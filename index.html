@@ -267,6 +267,15 @@
         background-color: #334155;
     }
 
+    .btn-reminder {
+        background-color: #d97706;
+        color: white;
+    }
+
+    .btn-reminder:hover {
+        background-color: #b45309;
+    }
+
     .btn-danger {
         background-color: #ff5252;
         color: white;
@@ -318,6 +327,19 @@
         font-family: monospace;
         margin-top: 15px;
         min-height: 150px;
+    }
+
+    .hatirlatma-kutu {
+        display: none;
+        margin-top: 12px;
+        padding: 12px;
+        background: #fffbeb;
+        border: 1px solid #fcd34d;
+        border-radius: 6px;
+    }
+
+    .hatirlatma-kutu.acik {
+        display: block;
     }
 
     .actions {
@@ -641,8 +663,15 @@
         Teklif detayları burada otomatik oluşacaktır...
     </div>
 
+    <div class="hatirlatma-kutu" id="hatirlatmaKutusu">
+        <label for="manuelHatirlatma" style="margin-bottom:6px; color:#92400e;">🔔 Manuel Bakım / Kontrol Hatırlatma Notu:</label>
+        <input type="text" id="manuelHatirlatma" placeholder="Örn: 10.000 km veya 1 yıl sonra periyodik bakım önerilir." oninput="hesapla()">
+    </div>
+
     <div class="actions">
         <button class="btn btn-primary" onclick="kopyala()">Metni Kopyala</button>
+        <button class="btn btn-primary" onclick="teklifOdakla()">Teklif</button>
+        <button class="btn btn-reminder" onclick="hatirlatmaPanelToggle()">Hatırlatma</button>
         <a id="whatsappLinki" class="btn btn-whatsapp" href="#" target="_blank" onclick="teklifiGecmiseKaydet(true)">WhatsApp'ta Gönder</a>
         <button class="btn btn-pdf" onclick="pdfYazdir()">Yazdır / PDF Kaydet</button>
         <button class="btn btn-save" onclick="teklifiGecmiseKaydet(false)">Geçmişe Kaydet</button>
@@ -1008,6 +1037,31 @@
         hesapla();
     }
 
+    function teklifOdakla() {
+        if (!yetkiliMi()) {
+            arayuzKilidiniGuncelle();
+            return;
+        }
+        hesapla();
+        const onizleme = document.getElementById("onizlemeMetni");
+        if (onizleme) {
+            onizleme.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+    }
+
+    function hatirlatmaPanelToggle() {
+        if (!yetkiliMi()) {
+            arayuzKilidiniGuncelle();
+            return;
+        }
+        const kutu = document.getElementById("hatirlatmaKutusu");
+        const input = document.getElementById("manuelHatirlatma");
+        kutu.classList.toggle("acik");
+        if (kutu.classList.contains("acik") && input) {
+            input.focus();
+        }
+    }
+
     function hesapla() {
         if (!yetkiliMi()) return;
         let araOri = 0;
@@ -1048,12 +1102,19 @@
         let musteriOdeme = document.getElementById("musteriOdemeDurumu").value;
         let odemeYontemi = document.getElementById("odemeYontemi").value;
         let sonlandirmaOdeme = document.getElementById("sonlandirmaDurumu").value;
+        let hatirlatmaNotu = document.getElementById("manuelHatirlatma").value.trim();
 
         let baslikSatiri = servisAdi ? `=== ${servisAdi.toUpperCase()} - FİYAT TEKLİFİ ===` : `=== OTO SERVİS FİYAT TEKLİFİ ===`;
         let servisAltBilgi = "";
         if (servisTel || servisAdres) {
-            servisAltBilgi = satirSonu + `İletişim: ${[servisTel, servisAdres].filter(Boolean).join(" | ")}`;
+            servisAltBilgi = satirSonu + `Randevu ve iletişim için bize ulaşın: ${[servisTel, servisAdres].filter(Boolean).join(" | ")}`;
+        } else {
+            servisAltBilgi = satirSonu + `Randevu için bize ulaşın.`;
         }
+
+        let hatirlatmaSatiri = hatirlatmaNotu
+            ? `${satirSonu}${satirSonu}🔔 Bakım / Kontrol Hatırlatması: ${hatirlatmaNotu}`
+            : "";
 
         let musteri = document.getElementById("musteriAdi").value || "Sayın Müşterimiz";
         let arac = document.getElementById("aracBilgi").value || "Aracınız";
@@ -1063,7 +1124,7 @@
 
         let kalemMetin = kalemler.map(k => {
             let fiyatStr = (k.tur2 !== '') ?
-                `Orijinal: ${k.fiyat1} TL / Muadil: ${k.fiyat2} TL` : `${k.fiyat1} TL`;
+                `Orijinal: ${k.fiyat1.toFixed(2)} TL / Muadil: ${k.fiyat2.toFixed(2)} TL` : `${k.fiyat1.toFixed(2)} TL`;
             return `• ${k.isim || "İşlem"}: ${fiyatStr}`;
         }).join(satirSonu);
 
@@ -1072,21 +1133,21 @@
 
         let odemeSatiri = satirSonu + `💳 Ödeme Durumu: ${musteriOdeme} (${odemeYontemi}) | Sonlandırma: ${sonlandirmaOdeme}`;
 
-        let teklifIcerigi = `${baslikSatiri}${satirSonu}Tarih: ${new Date().toLocaleDateString('tr-TR')}${satirSonu}Müşteri: ${musteri}${satirSonu}Araç: ${arac}${plakaStr}${satirSonu}${satirSonu}Yapılacak İşlemler ve Parça Dökümü:${satirSonu}${kalemMetin || "• Henüz kalem eklenmedi"}${satirSonu}${satirSonu}--- MALİYET ÖZETİ ---${satirSonu}(KDV Oranımız: %${Math.round(kdvOrani * 100)})${satirSonu}${satirSonu}Seçenek 1: Orijinal Parça / Tamir Tercihi${satirSonu}- Ara Toplam: ${araOri.toFixed(2)} TL${satirSonu}- Genel Toplam: ${toplamOri.toFixed(2)} TL${satirSonu}${satirSonu}Seçenek 2: Muadil Parça Avantajlı Tercih${satirSonu}- Ara Toplam: ${araMua.toFixed(2)} TL${satirSonu}- Genel Toplam: ${toplamMua.toFixed(2)} TL${satirSonu}${satirSonu}💰 Muadil parça tercihi ile ${(toplamOri - toplamMua).toFixed(2)} TL tasarruf edebilirsiniz!${pesinatMetin}${odemeSatiri}${satirSonu}⏳ Geçerlilik Süresi: Bu teklif ${gecerlilik} geçerlidir.${satirSonu}${satirSonu}Onayınız doğrultusunda parça siparişi verilecektir. İyi günler dileriz.${servisAltBilgi}`;
+        let teklifIcerigi = `${baslikSatiri}${satirSonu}Tarih: ${new Date().toLocaleDateString('tr-TR')}${satirSonu}Müşteri: ${musteri}${satirSonu}Araç: ${arac}${plakaStr}${satirSonu}${satirSonu}Yapılacak İşlemler ve Parça Dökümü:${satirSonu}${kalemMetin || "• Henüz kalem eklenmedi"}${satirSonu}${satirSonu}--- MALİYET ÖZETİ ---${satirSonu}(KDV Oranımız: %${Math.round(kdvOrani * 100)})${satirSonu}${satirSonu}Seçenek 1: Orijinal Parça / Tamir Tercihi${satirSonu}- Ara Toplam: ${araOri.toFixed(2)} TL${satirSonu}- Genel Toplam: ${toplamOri.toFixed(2)} TL${satirSonu}${satirSonu}Seçenek 2: Muadil Parça Avantajlı Tercih${satirSonu}- Ara Toplam: ${araMua.toFixed(2)} TL${satirSonu}- Genel Toplam: ${toplamMua.toFixed(2)} TL${satirSonu}${satirSonu}💰 Muadil parça tercihi ile ${(toplamOri - toplamMua).toFixed(2)} TL tasarruf edebilirsiniz!${pesinatMetin}${odemeSatiri}${satirSonu}⏳ Geçerlilik Süresi: Bu teklif ${gecerlilik} geçerlidir.${hatirlatmaSatiri}${satirSonu}${satirSonu}Onayınız doğrultusunda parça siparişi verilecektir. İyi günler dileriz.${servisAltBilgi}`;
 
         document.getElementById("onizlemeMetni").innerText = teklifIcerigi;
 
-        let telefon = document.getElementById("telefonNo").value.trim().replace(/\s+/g, '');
+        let telefon = document.getElementById("telefonNo").value.trim().replace(/\D+/g, '');
+        let encodedText = encodeURIComponent(teklifIcerigi);
+        const waBtn = document.getElementById("whatsappLinki");
         if (telefon) {
             if (telefon.startsWith("0")) telefon = telefon.substring(1);
             if (!telefon.startsWith("90")) telefon = "90" + telefon;
-
-            let encodedText = encodeURIComponent(teklifIcerigi);
-            document.getElementById("whatsappLinki").href = `https://wa.me/${telefon}?text=${encodedText}`;
-            document.getElementById("whatsappLinki").style.display = "inline-block";
+            waBtn.href = `https://wa.me/${telefon}?text=${encodedText}`;
         } else {
-            document.getElementById("whatsappLinki").style.display = "none";
+            waBtn.href = `https://wa.me/?text=${encodedText}`;
         }
+        waBtn.style.display = "inline-block";
     }
 
     function kopyala() {
@@ -1224,6 +1285,7 @@
             musteriOdemeDurumu: document.getElementById("musteriOdemeDurumu").value,
             odemeYontemi: document.getElementById("odemeYontemi").value,
             sonlandirmaDurumu: document.getElementById("sonlandirmaDurumu").value,
+            hatirlatmaNotu: document.getElementById("manuelHatirlatma").value || "",
             toplamOri: document.getElementById("genelToplamOri").innerText,
             toplamMua: document.getElementById("genelToplamMua").innerText,
             kalemler: JSON.parse(JSON.stringify(kalemler))
@@ -1339,6 +1401,7 @@
         document.getElementById("musteriOdemeDurumu").value = kayit.musteriOdemeDurumu || "Ödeme Alınmadı";
         document.getElementById("odemeYontemi").value = kayit.odemeYontemi || "Belirtilmedi";
         document.getElementById("sonlandirmaDurumu").value = kayit.sonlandirmaDurumu || "Ödeme Yapılmadı";
+        document.getElementById("manuelHatirlatma").value = kayit.hatirlatmaNotu || "";
 
         kalemler = JSON.parse(JSON.stringify(kayit.kalemler || []));
         tabloyuGuncelle();
