@@ -120,7 +120,7 @@
         font-weight: bold;
     }
 
-    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
         width: 100%;
         padding: 10px;
         border: 1px solid var(--border-color);
@@ -149,27 +149,69 @@
         margin-bottom: 20px;
     }
 
-    .kvkk-kutu {
-        background: #eff6ff;
-        border: 1px solid #bfdbfe;
-        color: #1e3a8a;
+    .kvkk-panel {
+        background: #f0f9ff;
+        border: 1px solid #bae6fd;
+        border-left: 4px solid #0284c7;
         border-radius: 6px;
-        padding: 12px 14px;
-        margin-bottom: 18px;
-        font-size: 0.9em;
+        padding: 14px 16px;
+        margin: 16px 0;
+        font-size: 0.92em;
+        color: #0f172a;
     }
 
-    .kvkk-secenek-satir {
-        display: flex;
-        align-items: center;
-        gap: 8px;
+    .kvkk-panel-baslik {
+        font-weight: 700;
+        color: #0369a1;
+        margin-bottom: 6px;
+    }
+
+    .kvkk-metin-detay {
+        display: none;
+        background: #ffffff;
+        border: 1px solid #e0f2fe;
+        border-radius: 4px;
+        padding: 10px 12px;
         margin-top: 8px;
-        font-weight: 600;
+        line-height: 1.5;
+        color: #334155;
     }
 
-    .kvkk-secenek-satir input[type="checkbox"] {
+    .kvkk-metin-detay.acik {
+        display: block;
+    }
+
+    .kvkk-kontroller {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+        margin-top: 10px;
+    }
+
+    .kvkk-checkbox-etiket {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        margin: 0;
+    }
+
+    .kvkk-checkbox-etiket input {
         width: auto;
         margin: 0;
+    }
+
+    .kvkk-link-btn {
+        background: none;
+        border: none;
+        color: #0284c7;
+        font-weight: 600;
+        text-decoration: underline;
+        cursor: pointer;
+        padding: 0;
+        font-size: 0.9em;
     }
 
     .servis-ayar-baslik {
@@ -501,10 +543,10 @@
 <body>
 
 <div id="giris-paneli">
-    <h3 style="margin:0; color:#f8fafc;">🔐 Servis Girişi (Supabase Auth)</h3>
+    <h3 style="margin:0; color:#f8fafc;">🔐 Servis Girişi</h3>
     <span id="giris-durum">Giriş yapılmadı</span>
     <div class="giris-satir">
-        <input id="kadi-input" type="email" placeholder="E-posta adresi" autocomplete="username">
+        <input id="kadi-input" type="text" placeholder="Kullanıcı adı" autocomplete="username">
         <input id="sifre-input" type="password" placeholder="Şifre" autocomplete="current-password">
         <button type="button" id="giris-btn" onclick="girisYapEkrandan()" style="padding:8px 14px; border-radius:4px; border:none; background:#16a34a; color:#fff; font-weight:bold; cursor:pointer;">Giriş Yap</button>
     </div>
@@ -522,14 +564,6 @@
 
     <h1>Oto Servis Hızlı Teklif ve Parça Karşılaştırma</h1>
     <div style="text-align: center; margin: -6px 0 16px 0;"><a href="https://drive.google.com/file/d/11P9GOYsrHzqwoiyJgiADqok3Dm3ApaAn/view?usp=sharing" target="_blank" style="display: inline-block; background-color: #2c3e50; color: #ffffff; padding: 7px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600;">▶ Nasıl Kullanılır? (Video)</a></div>
-
-    <div class="kvkk-kutu">
-        <strong>🛡️ KVKK Bilgilendirmesi:</strong> Müşteri adı, telefon ve plaka gibi kişisel veriler yalnızca teklif hazırlama, servis/ödeme takibi ve müşterinin talebiyle paylaşım amacıyla işlenir; kayıtlar bu tarayıcıdaki yerel depolamada tutulur ve istediğiniz zaman geçmiş ekranından silinebilir.
-        <label class="kvkk-secenek-satir">
-            <input type="checkbox" id="kisiselVeriGizle" onchange="hesapla()">
-            <span>Paylaşım metninde müşteri adı, telefon ve plakayı gizle (yalnızca araç/işlem bilgisi gönder)</span>
-        </label>
-    </div>
 
     <div class="servis-ayar-kutu">
         <div class="servis-ayar-baslik" onclick="servisAyarToggle()">
@@ -595,6 +629,34 @@
         <div class="form-group">
             <label for="plaka">Plaka:</label>
             <input type="text" id="plaka" placeholder="34 GME 106" oninput="hesapla()">
+        </div>
+    </div>
+
+    <div class="kvkk-panel" id="uygulamaIciKvkk">
+        <div class="kvkk-panel-baslik">🛡️ Uygulama İçi KVKK Aydınlatma ve Veri Koruma Kontrolü</div>
+        <div>
+            Müşteri adı, telefon numarası ve plaka verileri yalnızca servis teklifi ve işlem takibi amacıyla kullanılır.
+        </div>
+
+        <div class="kvkk-kontroller">
+            <label class="kvkk-checkbox-etiket">
+                <input type="checkbox" id="kvkkOnayKutusu" onchange="kvkkDurumGuncelle()">
+                <span>Müşteri verisi işleme / paylaşım kontrolü onaylandı</span>
+            </label>
+
+            <label class="kvkk-checkbox-etiket">
+                <input type="checkbox" id="kvkkMaskeleKutusu" onchange="kvkkDurumGuncelle()">
+                <span>Paylaşımda ad, telefon ve plakayı gizle</span>
+            </label>
+
+            <button type="button" class="kvkk-link-btn" onclick="kvkkDetayToggle()">
+                Aydınlatma Metnini Göster / Gizle
+            </button>
+        </div>
+
+        <div class="kvkk-metin-detay" id="kvkkDetayMetni">
+            <strong>Veri Sorumlusu ve İşleme Amacı:</strong> Girilen müşteri ve araç bilgileri (ad-soyad, telefon, plaka), teklif oluşturma, bakım/onarım takibi ve talep edilen iletişim kanalı üzerinden bilgilendirme amacıyla işlenir.<br>
+            <strong>Saklama ve Güvenlik:</strong> Tarayıcı yerel kayıtlarındaki veriler istediğiniz zaman geçmiş ekranından silinebilir; dış paylaşımlarda gereksiz kişisel verileri gizlemek için yukarıdaki maskeleme seçeneğini kullanabilirsiniz.
         </div>
     </div>
 
@@ -782,8 +844,35 @@
             .replace(/'/g, "'");
     }
 
+    function kvkkDetayToggle() {
+        const kutu = document.getElementById("kvkkDetayMetni");
+        if (kutu) kutu.classList.toggle("acik");
+    }
+
+    function kvkkMaskeliMusteriBilgisi(adSoyad, telefon, plaka) {
+        const maskele = Boolean(document.getElementById("kvkkMaskeleKutusu")?.checked);
+        if (!maskele) {
+            return {
+                musteri: adSoyad || "Sayın Müşterimiz",
+                telefon: telefon || "",
+                plaka: plaka || ""
+            };
+        }
+        return {
+            musteri: "Gizlendi (KVKK)",
+            telefon: "",
+            plaka: ""
+        };
+    }
+
+    function kvkkDurumGuncelle() {
+        if (typeof hesapla === "function") {
+            hesapla();
+        }
+    }
+
     function yetkiliMi() {
-        return Boolean(aktifKullanici && aktifKullanici.id);
+        return Boolean(aktifKullanici && aktifKullanici.id && aktifKullanici.abonelik_aktif);
     }
 
     function arayuzKilidiniGuncelle() {
@@ -798,9 +887,9 @@
             girisPaneli.style.display = "none";
             ana.style.display = "block";
             gecmis.style.display = "none";
-            if (durumSpan) durumSpan.textContent = "Aktif kullanıcı: " + aktifKullanici.email;
+            if (durumSpan) durumSpan.textContent = "Aktif kullanıcı: " + aktifKullanici.kullanici_adi;
             if (cikisBtn) cikisBtn.style.display = "inline-block";
-            if (sureBilgi) sureBilgi.textContent = "Kullanıcı: " + aktifKullanici.email;
+            if (sureBilgi) sureBilgi.textContent = "Kullanıcı: " + aktifKullanici.kullanici_adi;
             hesapla();
         } else {
             girisPaneli.style.display = "flex";
@@ -811,38 +900,51 @@
         }
     }
 
-    async function girisYap(email, password) {
-        const { data, error } = await db.auth.signInWithPassword({
-            email: email.trim(),
-            password: password
-        });
+    async function girisYap(kullaniciAdi, sifre) {
+        const { data, error } = await db
+            .from("kullanicilar")
+            .select("id, kullanici_adi, abonelik_aktif")
+            .eq("kullanici_adi", kullaniciAdi.trim())
+            .eq("sifre", sifre)
+            .maybeSingle();
 
         if (error) {
-            alert("Giriş başarısız: " + error.message);
+            alert("Giriş kontrolünde hata oluştu: " + error.message);
             return null;
         }
 
-        aktifKullanici = data?.user || null;
+        if (!data) {
+            alert("Kullanıcı adı veya şifre hatalı.");
+            return null;
+        }
+
+        if (!data.abonelik_aktif) {
+            alert("Bu hesabın aboneliği aktif değil.");
+            return null;
+        }
+
+        aktifKullanici = data;
+        sessionStorage.setItem("oto_servis_aktif_kullanici", JSON.stringify(data));
         arayuzKilidiniGuncelle();
         alert("Giriş başarılı.");
-        return aktifKullanici;
+        return data;
     }
 
     async function girisYapEkrandan() {
-        const email = document.getElementById("kadi-input").value.trim();
+        const kadi = document.getElementById("kadi-input").value.trim();
         const sifre = document.getElementById("sifre-input").value.trim();
 
-        if (!email || !sifre) {
-            alert("Lütfen e-posta ve şifre girin.");
+        if (!kadi || !sifre) {
+            alert("Lütfen kullanıcı adı ve şifre girin.");
             return;
         }
 
-        await girisYap(email, sifre);
+        await girisYap(kadi, sifre);
     }
 
-    async function cikisYap() {
-        await db.auth.signOut();
+    function cikisYap() {
         aktifKullanici = null;
+        sessionStorage.removeItem("oto_servis_aktif_kullanici");
         document.getElementById("giris-durum").textContent = "Giriş yapılmadı";
         document.getElementById("cikis-btn").style.display = "none";
         document.getElementById("sifre-input").value = "";
@@ -856,16 +958,11 @@
             return;
         }
 
-        const kisiselVeriGizle = Boolean(document.getElementById("kisiselVeriGizle")?.checked);
-        const guvenliKayit = kisiselVeriGizle
-            ? { ...kayitObjesi, musteri: "Gizlendi (KVKK)", telefon: "", plaka: "" }
-            : kayitObjesi;
-
         const { error } = await db
             .from("servis_kayitlari")
             .insert([{
                 kullanici_id: aktifKullanici.id,
-                kayit_verisi: guvenliKayit
+                kayit_verisi: kayitObjesi
             }]);
 
         if (error) {
@@ -1128,7 +1225,6 @@
 
     function metinOlustur(araOri, toplamOri, araMua, toplamMua, kdvOrani, pesinatOrani) {
         const satirSonu = String.fromCharCode(10);
-        const kisiselVeriGizle = Boolean(document.getElementById("kisiselVeriGizle")?.checked);
         let servisAdi = document.getElementById("servisAdi").value.trim();
         let servisTel = document.getElementById("servisTelefon").value.trim();
         let servisAdres = document.getElementById("servisAdresIban").value.trim();
@@ -1149,9 +1245,14 @@
             ? `${satirSonu}${satirSonu}🔔 Bakım / Kontrol Hatırlatması: ${hatirlatmaNotu}`
             : "";
 
-        let musteri = kisiselVeriGizle ? "Gizlendi (KVKK)" : (document.getElementById("musteriAdi").value || "Sayın Müşterimiz");
+        const maskeli = kvkkMaskeliMusteriBilgisi(
+            document.getElementById("musteriAdi").value,
+            document.getElementById("telefonNo").value,
+            document.getElementById("plaka").value
+        );
+        let musteri = maskeli.musteri;
         let arac = document.getElementById("aracBilgi").value || "Aracınız";
-        let plaka = kisiselVeriGizle ? "" : (document.getElementById("plaka").value || "");
+        let plaka = maskeli.plaka;
         let plakaStr = plaka ? ` (${plaka})` : "";
         let gecerlilik = document.getElementById("gecerlilikSuresi").value;
 
@@ -1170,7 +1271,7 @@
 
         document.getElementById("onizlemeMetni").innerText = teklifIcerigi;
 
-        let telefon = kisiselVeriGizle ? "" : document.getElementById("telefonNo").value.trim().replace(/\D+/g, '');
+        let telefon = maskeli.telefon.trim().replace(/\D+/g, '');
         let encodedText = encodeURIComponent(teklifIcerigi);
         const waBtn = document.getElementById("whatsappLinki");
         if (telefon) {
@@ -1488,13 +1589,13 @@
         document.body.removeChild(link);
     }
 
-    async function oturumuYukle() {
+    function oturumuYukle() {
         servisBilgisiYukle();
         gecmisTablosunuGuncelle();
         try {
-            const { data } = await db.auth.getSession();
-            if (data && data.session && data.session.user) {
-                aktifKullanici = data.session.user;
+            const kayitli = JSON.parse(sessionStorage.getItem("oto_servis_aktif_kullanici"));
+            if (kayitli && kayitli.id && kayitli.abonelik_aktif) {
+                aktifKullanici = kayitli;
             }
         } catch (e) {}
         arayuzKilidiniGuncelle();
@@ -1504,3 +1605,5 @@
 </script>
 </body>
 </html>
+```[cite: 1]
+
