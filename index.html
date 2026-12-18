@@ -503,12 +503,17 @@
     }
 
     async function girisYap() {
-        const email = document.getElementById("email-input").value.trim();
-        const password = document.getElementById("sifre-input").value;
-        const { error } = await db.auth.signInWithPassword({ email, password });
-        if (error) showAlert("Giriş hatası: " + error.message);
-    }
+  const email = document.getElementById("email-input").value.trim();
+  const password = document.getElementById("sifre-input").value;
+  const { error } = await db.auth.signInWithPassword({ email, password });
+  if (error) {
+    showAlert("Giriş hatası: " + error.message);
+    return;
+  }
+  ekraniAc();
+}
 
+            
     async function cikisYap() {
         await db.auth.signOut();
     }
