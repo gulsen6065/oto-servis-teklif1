@@ -120,7 +120,7 @@
         font-weight: bold;
     }
 
-    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
         width: 100%;
         padding: 10px;
         border: 1px solid var(--border-color);
@@ -546,7 +546,7 @@
     <h3 style="margin:0; color:#f8fafc;">🔐 Servis Girişi</h3>
     <span id="giris-durum">Giriş yapılmadı</span>
     <div class="giris-satir">
-        <input id="kadi-input" type="text" placeholder="Kullanıcı adı" autocomplete="username">
+        <input id="kadi-input" type="email" placeholder="E-posta (örn: g6065@outlook.com)" autocomplete="email">
         <input id="sifre-input" type="password" placeholder="Şifre" autocomplete="current-password">
         <button type="button" id="giris-btn" onclick="girisYapEkrandan()" style="padding:8px 14px; border-radius:4px; border:none; background:#16a34a; color:#fff; font-weight:bold; cursor:pointer;">Giriş Yap</button>
     </div>
@@ -834,13 +834,14 @@
 
     let aktifKullanici = null;
     let kalemler = [];
+    let authListenerKuruldu = false;
 
     function escapeHtml(str) {
         return String(str ?? "")
             .replace(/&/g, "&")
             .replace(/</g, "<")
             .replace(/>/g, ">")
-            .replace(/"/g, "&quot;")
+            .replace(/"/g, """)
             .replace(/'/g, "'");
     }
 
@@ -875,7 +876,7 @@
         return Boolean(aktifKullanici && aktifKullanici.id && aktifKullanici.abonelik_aktif);
     }
 
-    function arayuzKilidiniGuncelle() {
+    function arayuzKilidiniGuncelle(mesaj = "Giriş yapılmadı") {
         const girisPaneli = document.getElementById("giris-paneli");
         const ana = document.getElementById("anaUygulama");
         const gecmis = document.getElementById("musteriGecmisEkrani");
@@ -887,68 +888,104 @@
             girisPaneli.style.display = "none";
             ana.style.display = "block";
             gecmis.style.display = "none";
-            if (durumSpan) durumSpan.textContent = "Aktif kullanıcı: " + aktifKullanici.kullanici_adi;
+            const etiket = aktifKullanici.kullanici_adi || aktifKullanici.email || aktifKullanici.id;
+            if (durumSpan) durumSpan.textContent = "Aktif kullanıcı: " + etiket;
             if (cikisBtn) cikisBtn.style.display = "inline-block";
-            if (sureBilgi) sureBilgi.textContent = "Kullanıcı: " + aktifKullanici.kullanici_adi;
+            if (sureBilgi) sureBilgi.textContent = "Kullanıcı: " + etiket;
             hesapla();
         } else {
             girisPaneli.style.display = "flex";
             ana.style.display = "none";
             gecmis.style.display = "none";
-            if (durumSpan) durumSpan.textContent = "Giriş yapılmadı";
+            if (durumSpan) durumSpan.textContent = mesaj;
             if (cikisBtn) cikisBtn.style.display = "none";
         }
     }
 
-    async function girisYap(kullaniciAdi, sifre) {
+    async function profiliYukle(authUser) {
+        if (!authUser) {
+            aktifKullanici = null;
+            return null;
+        }
+
         const { data, error } = await db
             .from("kullanicilar")
             .select("id, kullanici_adi, abonelik_aktif")
-            .eq("kullanici_adi", kullaniciAdi.trim())
-            .eq("sifre", sifre)
+            .eq("id", authUser.id)
             .maybeSingle();
 
         if (error) {
-            alert("Giriş kontrolünde hata oluştu: " + error.message);
-            return null;
+            aktifKullanici = null;
+            return { error: error.message };
         }
 
         if (!data) {
-            alert("Kullanıcı adı veya şifre hatalı.");
+            aktifKullanici = null;
+            return { error: "Bu hesaba bağlı kullanıcı kaydı bulunamadı." };
+        }
+
+        aktifKullanici = {
+            id: data.id,
+            kullanici_adi: data.kullanici_adi || authUser.email,
+            email: authUser.email,
+            abonelik_aktif: Boolean(data.abonelik_aktif)
+        };
+        return { data: aktifKullanici };
+    }
+
+    async function girisYap(email, sifre) {
+        const { data, error } = await db.auth.signInWithPassword({
+            email: email.trim(),
+            password: sifre
+        });
+
+        if (error) {
+            alert("Giriş başarısız: " + error.message);
             return null;
         }
 
-        if (!data.abonelik_aktif) {
+        const profilSonuc = await profiliYukle(data.user);
+        if (!profilSonuc || profilSonuc.error) {
+            await db.auth.signOut();
+            aktifKullanici = null;
+            arayuzKilidiniGuncelle("Profil doğrulama hatası");
+            alert("Profil kontrolünde hata oluştu: " + (profilSonuc?.error || "Bilinmeyen hata"));
+            return null;
+        }
+
+        if (!aktifKullanici.abonelik_aktif) {
+            await db.auth.signOut();
+            aktifKullanici = null;
+            arayuzKilidiniGuncelle("Abonelik aktif değil");
             alert("Bu hesabın aboneliği aktif değil.");
             return null;
         }
 
-        aktifKullanici = data;
-        sessionStorage.setItem("oto_servis_aktif_kullanici", JSON.stringify(data));
         arayuzKilidiniGuncelle();
         alert("Giriş başarılı.");
-        return data;
+        return aktifKullanici;
     }
 
     async function girisYapEkrandan() {
-        const kadi = document.getElementById("kadi-input").value.trim();
-        const sifre = document.getElementById("sifre-input").value.trim();
+        const email = document.getElementById("kadi-input").value.trim();
+        const sifre = document.getElementById("sifre-input").value;
 
-        if (!kadi || !sifre) {
-            alert("Lütfen kullanıcı adı ve şifre girin.");
+        if (!email || !sifre) {
+            alert("Lütfen e-posta ve şifre girin.");
             return;
         }
 
-        await girisYap(kadi, sifre);
+        await girisYap(email, sifre);
     }
 
-    function cikisYap() {
+    async function cikisYap() {
+        await db.auth.signOut();
         aktifKullanici = null;
         sessionStorage.removeItem("oto_servis_aktif_kullanici");
         document.getElementById("giris-durum").textContent = "Giriş yapılmadı";
         document.getElementById("cikis-btn").style.display = "none";
         document.getElementById("sifre-input").value = "";
-        arayuzKilidiniGuncelle();
+        arayuzKilidiniGuncelle("Giriş yapılmadı");
     }
 
     async function kaydiBulutaKaydet(kayitObjesi) {
@@ -1267,7 +1304,7 @@
 
         let odemeSatiri = satirSonu + `💳 Ödeme Durumu: ${musteriOdeme} (${odemeYontemi}) | Sonlandırma: ${sonlandirmaOdeme}`;
 
-        let teklifIcerigi = `${baslikSatiri}${satirSonu}Tarih: ${new Date().toLocaleDateString('tr-TR')}${satirSonu}Müşteri: ${musteri}${satirSonu}Araç: ${arac}${plakaStr}${satirSonu}${satirSonu}Yapılacak İşlemler ve Parça Dökümü:${satirSonu}${kalemMetin || "• Henüz kalem eklenmedi"}${satirSonu}${satirSonu}--- MALİYET ÖZETİ ---${satirSonu}(KDV Oranımız: %${Math.round(kdvOrani * 100)})${satirSonu}${satirSonu}Seçenek 1: Orijinal Parça / Tamir Tercihi${satirSonu}- Ara Toplam: ${araOri.toFixed(2)} TL${satirSonu}- Genel Toplam: ${toplamOri.toFixed(2)} TL${satirSonu}${satirSonu}Seçenek 2: Muadil Parça Avantajlı Tercih${satirSonu}- Ara Toplam: ${araMua.toFixed(2)} TL${satirSonu}- Genel Toplam: ${toplamMua.toFixed(2)} TL${satirSonu}${satirSonu}💰 Muadil parça tercihi ile ${(toplamOri - toplamMua).toFixed(2)} TL tasarruf edebilirsiniz!${pesinatMetin}${odemeSatiri}${satirSonu}⏳ Geçerlilik Süresi: Bu teklif ${gecerlilik} geçerlidir.${hatirlatmaSatiri}${satirSonu}${satirSonu}Onayınız doğrultusunda parça siparişi verilecektir. İyi günler dileriz.${servisAltBilgi}`;
+        let teklifIcerigi = `${baslikSatiri}${satirSonu}Tarih: ${new Date().toLocaleDateString('tr-TR')}${satirSonu}Müşteri: ${musteri}${satirSonu}Araç: ${arac}${plakaStr}${satirSonu}${satirSonu}Yapılacak İşlemler ve Parça Dökümü:${satirSonu}${kalemMetin || "• Henüz kalem eklenmedi"}${satirSonu}${satirSonu}--- MALİYET ÖZETİ ---${satirSonu}(KDV Oranımız: %${Math.round(kdvOrani * 100)})${satirSonu}${satirSonu}Seçenek 1: Orijinal Parça / Tamir Tercihi${satirSonu}- Ara Toplam: ${araOri.toFixed(2)} TL${satirSonu}- Genel Toplam: ${toplamOri.toFixed(2)} TL${satirSonu}${satirSonu}Seçenek 2: Muadil Parça Avantajlı Tercihi${satirSonu}- Ara Toplam: ${araMua.toFixed(2)} TL${satirSonu}- Genel Toplam: ${toplamMua.toFixed(2)} TL${satirSonu}${satirSonu}💰 Muadil parça tercihi ile ${(toplamOri - toplamMua).toFixed(2)} TL tasarruf edebilirsiniz!${pesinatMetin}${odemeSatiri}${satirSonu}⏳ Geçerlilik Süresi: Bu teklif ${gecerlilik} geçerlidir.${hatirlatmaSatiri}${satirSonu}${satirSonu}Onayınız doğrultusunda parça siparişi verilecektir. İyi günler dileriz.${servisAltBilgi}`;
 
         document.getElementById("onizlemeMetni").innerText = teklifIcerigi;
 
@@ -1589,16 +1626,43 @@
         document.body.removeChild(link);
     }
 
-    function oturumuYukle() {
+    async function oturumuYukle() {
         servisBilgisiYukle();
         gecmisTablosunuGuncelle();
-        try {
-            const kayitli = JSON.parse(sessionStorage.getItem("oto_servis_aktif_kullanici"));
-            if (kayitli && kayitli.id && kayitli.abonelik_aktif) {
-                aktifKullanici = kayitli;
-            }
-        } catch (e) {}
-        arayuzKilidiniGuncelle();
+        sessionStorage.removeItem("oto_servis_aktif_kullanici");
+
+        if (!authListenerKuruldu) {
+            authListenerKuruldu = true;
+            db.auth.onAuthStateChange(async (event, session) => {
+                if (event === "SIGNED_OUT" || !session?.user) {
+                    aktifKullanici = null;
+                    arayuzKilidiniGuncelle("Giriş yapılmadı");
+                    return;
+                }
+                const sonuc = await profiliYukle(session.user);
+                if (sonuc?.data && sonuc.data.abonelik_aktif) {
+                    arayuzKilidiniGuncelle();
+                } else {
+                    aktifKullanici = null;
+                    arayuzKilidiniGuncelle("Abonelik aktif değil");
+                }
+            });
+        }
+
+        const { data, error } = await db.auth.getSession();
+        if (error || !data?.session?.user) {
+            aktifKullanici = null;
+            arayuzKilidiniGuncelle("Giriş yapılmadı");
+            return;
+        }
+
+        const sonuc = await profiliYukle(data.session.user);
+        if (sonuc?.data && sonuc.data.abonelik_aktif) {
+            arayuzKilidiniGuncelle();
+        } else {
+            aktifKullanici = null;
+            arayuzKilidiniGuncelle("Abonelik aktif değil");
+        }
     }
 
     oturumuYukle();
