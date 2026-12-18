@@ -1,442 +1,793 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Oto Servis Hızlı Teklif ve Parça Karşılaştırma</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oto Servis Pro — Hızlı Teklif ve Parça Karşılaştırma</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
     :root {
-      --bg-color: #0f172a;
-      --card-bg: #1e293b;
-      --primary-color: #38bdf8;
-      --secondary-color: #94a3b8;
-      --text-color: #f8fafc;
-      --border-color: #334155;
-      --success-color: #22c55e;
-      --danger-color: #ef4444;
+        --primary-color: #d32f2f;
+        --primary-hover: #b71c1c;
+        --secondary-color: #333;
+        --bg-color: #f4f6f9;
+        --card-bg: #fff;
+        --border-color: #ddd;
+        --success-color: #2e7d32;
     }
-
-    * { box-sizing: border-box; }
 
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg-color);
-      color: var(--text-color);
-      padding: 20px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--secondary-color);
+        margin: 0;
+        padding: 20px;
     }
 
-    h1, h2, h3 {
-      color: var(--primary-color);
-      margin: 0 0 12px;
-    }
+    .hidden { display: none !important; }
 
     #giris-paneli {
-      max-width: 540px;
-      margin: 40px auto;
-      background: var(--card-bg);
-      color: var(--text-color);
-      padding: 24px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        max-width: 540px;
+        margin: 40px auto;
+        background: #1e293b;
+        color: #fff;
+        padding: 24px;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.22);
     }
 
     .giris-satir {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
     }
 
-    input, textarea, select, button {
-      font-family: inherit;
-      font-size: 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
-      padding: 10px 12px;
-      background: #0f172a;
-      color: var(--text-color);
+    #giris-paneli input {
+        padding: 10px;
+        border-radius: 6px;
+        border: 1px solid #475569;
+        color: #0f172a;
+        background: #fff;
+        flex: 1;
+        min-width: 160px;
     }
 
-    input, textarea, select {
-      flex: 1;
-      min-width: 160px;
+    .lisans-durum-bandi {
+        background: #1e293b;
+        color: #f8fafc;
+        padding: 10px 20px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 0.9em;
     }
 
-    button {
-      background: var(--primary-color);
-      color: #0f172a;
-      font-weight: 700;
-      cursor: pointer;
-      border: none;
+    .badge-aktif, .badge-odendi {
+        background: #16a34a;
+        color: #fff;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-weight: bold;
+        font-size: 0.85em;
     }
 
-    button.ikincil {
-      background: #334155;
-      color: var(--text-color);
+    .badge-bekliyor {
+        background: #d97706;
+        color: #fff;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 0.85em;
+        font-weight: bold;
     }
 
-    button.tehlike {
-      background: var(--danger-color);
-      color: #fff;
+    .container {
+        max-width: 1080px;
+        margin: 0 auto;
+        background: var(--card-bg);
+        padding: 25px;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
     }
 
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    h1, h2 { text-align: center; color: var(--primary-color); }
+
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; }
+
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        box-sizing: border-box;
+        font-family: inherit;
     }
 
-    #uygulama-paneli {
-      display: none;
-      max-width: 1000px;
-      margin: 0 auto;
+    .grid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .grid-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+
+    .servis-ayar-kutu, .quick-add, .odeme-kutusu {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 15px;
+        margin-bottom: 20px;
     }
 
-    .ust-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: var(--card-bg);
-      padding: 16px 20px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-      margin-bottom: 20px;
+    .servis-ayar-baslik {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        font-weight: bold;
+        color: #1e293b;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
+    .onarim-sekme-kutu {
+        margin-top: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #fff;
+        overflow: hidden;
     }
 
-    .kart {
-      background: var(--card-bg);
-      padding: 18px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
+    .onarim-sekme-baslik {
+        width: 100%;
+        background: #1e293b;
+        color: #fff;
+        border: none;
+        padding: 10px 14px;
+        text-align: left;
+        font-weight: bold;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
     }
 
-    .durum-mesaj {
-      font-size: 13px;
-      min-height: 20px;
-      color: var(--secondary-color);
+    .onarim-sekme-icerik { display: none; padding: 12px; background: #f8fafc; }
+    .onarim-sekme-icerik.acik { display: block; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 10px; border: 1px solid var(--border-color); text-align: left; }
+    th { background-color: #f8f9fa; }
+
+    .btn {
+        padding: 10px 15px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 0.95em;
+        text-decoration: none;
+        display: inline-block;
     }
 
-    .hata { color: var(--danger-color); }
-    .basari { color: var(--success-color); }
+    .btn-primary { background: var(--primary-color); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-whatsapp { background: #25D366; color: #fff; }
+    .btn-pdf { background: #0284c7; color: #fff; }
+    .btn-save { background: #0f172a; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.85em; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 14px;
+    .summary-section {
+        margin-top: 20px;
+        padding: 15px;
+        background: #fff3cd;
+        border-radius: 6px;
+        border: 1px solid #ffeeba;
     }
 
-    th, td {
-      border-bottom: 1px solid var(--border-color);
-      padding: 10px 8px;
-      text-align: left;
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 1.05em; }
+    .summary-row.total {
+        font-weight: bold;
+        font-size: 1.2em;
+        color: var(--primary-color);
+        border-top: 2px solid #ffeeba;
+        padding-top: 10px;
     }
 
-    .toplam-satir {
-      font-size: 18px;
-      font-weight: 700;
-      margin-top: 12px;
-      text-align: right;
-      color: var(--success-color);
+    .preview-box {
+        background: #222;
+        color: #fff;
+        padding: 20px;
+        border-radius: 6px;
+        white-space: pre-wrap;
+        font-family: monospace;
+        margin-top: 15px;
+        min-height: 150px;
     }
-  </style>
+
+    .actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .template-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+        background: #e2e8f0;
+        color: #1e293b;
+        border: 1px solid #cbd5e1;
+        padding: 7px 13px;
+        border-radius: 16px;
+        cursor: pointer;
+        font-size: 0.9em;
+        font-weight: 600;
+    }
+    .chip:hover { background: var(--primary-color); color: #fff; }
+
+    .sayfa-ust-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .ozet-kartlar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .ozet-kart { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px; }
+
+    .alert { padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-weight: 600; }
+    .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .alert-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+
+    #yazdirmaAlani { display: none; }
+
+    @media (max-width: 768px) {
+        .grid-row, .grid-row-3, .ozet-kartlar { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+        body { background: #fff; padding: 0; margin: 0; }
+        #giris-paneli, #anaUygulama, #musteriGecmisEkrani, .alert { display: none !important; }
+        #yazdirmaAlani { display: block !important; padding: 24px; color: #111; }
+    }
+</style>
 </head>
 <body>
-  <section id="giris-paneli">
-    <h2>Servis Girişi</h2>
+
+<div id="giris-paneli">
+    <h3 style="margin:0;">🔐 Servis Girişi (Supabase)</h3>
+    <span id="giris-durum">Oturum bekleniyor...</span>
     <div class="giris-satir">
-      <input id="giris-email" type="email" placeholder="E-posta (örn: g6065@outlook.com)" autocomplete="username" />
-      <input id="giris-sifre" type="password" placeholder="Şifre" autocomplete="current-password" />
-      <button id="giris-btn" type="button">Giriş Yap</button>
+        <input id="email-input" type="email" placeholder="g6065@outlook.com" autocomplete="username">
+        <input id="sifre-input" type="password" placeholder="Şifre" autocomplete="current-password">
+        <button type="button" class="btn" style="background:#16a34a; color:#fff;" onclick="girisYap()">Giriş Yap</button>
     </div>
-    <div id="giris-durum" class="durum-mesaj"></div>
-  </section>
+</div>
 
-  <main id="uygulama-paneli">
-    <div class="ust-bar">
-      <div>
-        <h1>Oto Servis Pro — Hızlı Teklif</h1>
-        <div id="aktif-kullanici" class="durum-mesaj"></div>
-      </div>
-      <button id="cikis-btn" class="ikincil" type="button">Çıkış Yap</button>
-    </div>
+<div id="globalAlert" class="alert hidden" style="max-width:1080px; margin:0 auto 14px auto;"></div>
 
-    <div class="grid">
-      <div class="kart">
-        <h3>Müşteri ve Araç Bilgisi</h3>
-        <div class="giris-satir" style="margin-bottom: 10px;">
-          <input id="musteri-adi" type="text" placeholder="Müşteri Adı Soyadı" />
-          <input id="arac-plaka" type="text" placeholder="Plaka (örn: 34 ABC 123)" />
+<div class="container hidden" id="anaUygulama">
+    <div class="lisans-durum-bandi">
+        <span><strong>Oto Servis Pro</strong> | Bulut: <span class="badge-aktif">AKTİF</span> <span id="oturumBilgisi"></span></span>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-save" onclick="sayfaGecis('gecmis')">📋 Geçmiş / Müşteri Sayfası</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="cikisYap()">Çıkış</button>
         </div>
-        <div class="giris-satir">
-          <input id="arac-model" type="text" placeholder="Marka / Model / Yıl" />
-          <button id="teklif-kaydet-btn" type="button">Teklifi Kaydet</button>
-        </div>
-        <div id="kayit-durum" class="durum-mesaj" style="margin-top: 8px;"></div>
-      </div>
-
-      <div class="kart">
-        <h3>Hızlı Kalem Ekle</h3>
-        <div class="giris-satir" style="margin-bottom: 10px;">
-          <select id="hazir-islem">
-            <option value="">Hazır Bakım Seç...</option>
-            <option value="Motor Yağı + Filtre|4500">Motor Yağı + Filtre (4.500 TL)</option>
-            <option value="Ön Fren Balata Seti|3200">Ön Fren Balata Seti (3.200 TL)</option>
-            <option value="Periyodik İşçilik|2000">Periyodik İşçilik (2.000 TL)</option>
-          </select>
-          <button id="hazir-ekle-btn" class="ikincil" type="button">Ekle</button>
-        </div>
-        <div class="giris-satir">
-          <input id="kalem-ad" type="text" placeholder="Parça / İşçilik adı" />
-          <input id="kalem-fiyat" type="number" min="0" step="50" placeholder="Tutar (TL)" />
-          <button id="kalem-ekle-btn" type="button">Kalem Ekle</button>
-        </div>
-      </div>
     </div>
 
-    <div class="kart" style="margin-bottom: 20px;">
-      <h3>Aktif Teklif Kalemleri</h3>
-      <table>
+    <h1>Oto Servis Hızlı Teklif ve Parça Karşılaştırma</h1>
+    <div style="text-align:center; margin:-6px 0 16px 0;">
+        <a href="https://drive.google.com/file/d/11P9GOYsrHzqwoiyJgiADqok3Dm3ApaAn/view?usp=sharing" target="_blank" style="display:inline-block; background:#2c3e50; color:#fff; padding:7px 14px; border-radius:6px; text-decoration:none; font-size:13px; font-weight:600;">▶ Nasıl Kullanılır? (Video)</a>
+    </div>
+
+    <div class="servis-ayar-kutu">
+        <div class="servis-ayar-baslik" onclick="servisAyarToggle()">
+            <span>🏢 İş Sahibi / Servis Firma Bilgileri (Otomatik Kaydedilir)</span>
+            <span id="servisAyarOk">▼</span>
+        </div>
+        <div id="servisAyarIcerik" style="margin-top:12px;">
+            <div class="grid-row-3">
+                <div>
+                    <label for="servisAdi">Servis / Firma Adı:</label>
+                    <input type="text" id="servisAdi" placeholder="Başar Oto Servis & Bakım" oninput="servisBilgisiKaydet()">
+                </div>
+                <div>
+                    <label for="yetkiliAdi">İş Sahibi / Yetkili Adı:</label>
+                    <input type="text" id="yetkiliAdi" placeholder="Gülşen Başar" oninput="servisBilgisiKaydet()">
+                </div>
+                <div>
+                    <label for="servisTelefon">Servis Telefon & Adres/IBAN:</label>
+                    <div class="grid-row" style="gap:8px;">
+                        <input type="text" id="servisTelefon" placeholder="0531..." oninput="servisBilgisiKaydet()">
+                        <input type="text" id="servisAdresIban" placeholder="Adres / IBAN" oninput="servisBilgisiKaydet()">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="quick-add">
+        <label for="hizliNot">Hızlı Not Ayrıştırıcı (Yapıştır ve Enter'a Bas)</label>
+        <input type="text" id="hizliNot" placeholder="Örn: Ön fren balatası 1650, Motor yağı 1850">
+        <div class="onarim-sekme-kutu">
+            <button type="button" class="onarim-sekme-baslik" onclick="onarimSekmeToggle()">
+                <span>🔧 Onarım Bakım</span>
+                <span id="onarimSekmeOk">▶ Seçenekleri Göster</span>
+            </button>
+            <div class="onarim-sekme-icerik" id="onarimSekmeIcerik">
+                <div class="template-chips">
+                    <span class="chip" onclick="ekleHizliSablon('Balans Ayarı', 'İşçilik', 610, '', 0)">+ Balans Ayarı</span>
+                    <span class="chip" onclick="ekleHizliSablon('Balata Seti', 'Orijinal', 3650, 'Muadil', 1580)">+ Balata Seti</span>
+                    <span class="chip" onclick="ekleHizliSablon('Amortisör', 'Orijinal', 5850, 'Muadil', 3150)">+ Amortisör</span>
+                    <span class="chip" onclick="ekleHizliSablon('Süspansiyon', 'Orijinal', 5650, 'Muadil', 3150)">+ Süspansiyon</span>
+                    <span class="chip" onclick="ekleHizliSablon('Periyodik Bakım', 'Orijinal', 3500, 'Muadil', 1850)">+ Periyodik Bakım</span>
+                    <span class="chip" onclick="ekleHizliSablon('Ağır Bakım', 'Orijinal', 8500, 'Muadil', 5150)">+ Ağır Bakım</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-row">
+        <div class="form-group">
+            <label for="musteriAdi">Müşteri Adı Soyadı:</label>
+            <input type="text" id="musteriAdi" oninput="hesapla()">
+        </div>
+        <div class="form-group">
+            <label for="telefonNo">Telefon Numarası (WhatsApp):</label>
+            <input type="text" id="telefonNo" placeholder="5310000000" oninput="hesapla()">
+        </div>
+    </div>
+
+    <div class="grid-row">
+        <div class="form-group">
+            <label for="aracBilgi">Araç Marka / Model / Yıl:</label>
+            <input type="text" id="aracBilgi" placeholder="Renault Megane 2018" oninput="hesapla()">
+        </div>
+        <div class="form-group">
+            <label for="plaka">Plaka:</label>
+            <input type="text" id="plaka" placeholder="34 GME 610" oninput="hesapla()">
+        </div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">Yapılacak İşlemler ve Parça Listesi</h3>
+        <button type="button" class="btn btn-sm btn-save" onclick="ekleHizliSablon('', 'Orijinal', 0, 'Muadil', 0)">+ Boş Satır Ekle</button>
+    </div>
+    <table>
         <thead>
-          <tr>
-            <th>Açıklama</th>
-            <th>Tutar (TL)</th>
-            <th>İşlem</th>
-          </tr>
+            <tr>
+                <th>İşlem / Parça Adı</th>
+                <th>Tür</th>
+                <th>Orijinal (TL)</th>
+                <th>Muadil (TL)</th>
+                <th>İşlem</th>
+            </tr>
         </thead>
-        <tbody id="kalem-listesi"></tbody>
-      </table>
-      <div id="genel-toplam" class="toplam-satir">Toplam: 0 TL</div>
+        <tbody id="kalemGovde"></tbody>
+    </table>
+
+    <div class="summary-section">
+        <div class="grid-row-3">
+            <div>
+                <label for="kdvOrani">KDV Oranı:</label>
+                <select id="kdvOrani" onchange="hesapla()">
+                    <option value="0">%0</option>
+                    <option value="0.10">%10</option>
+                    <option value="0.20" selected>%20</option>
+                </select>
+            </div>
+            <div>
+                <label for="pesinatOrani">Peşinat / Kapora:</label>
+                <select id="pesinatOrani" onchange="hesapla()">
+                    <option value="0">Peşinatsız</option>
+                    <option value="0.25">%25 Peşinat</option>
+                    <option value="0.50" selected>%50 Peşinat</option>
+                </select>
+            </div>
+            <div>
+                <label for="gecerlilikSuresi">Geçerlilik:</label>
+                <select id="gecerlilikSuresi" onchange="hesapla()">
+                    <option value="1 iş günü">1 İş Günü</option>
+                    <option value="3 iş günü" selected>3 İş Günü</option>
+                    <option value="7 gün">7 Gün</option>
+                    <option value="Aynı gün geçerlidir">Aynı Gün Geçerlidir</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="odeme-kutusu">
+            <div class="grid-row-3">
+                <div>
+                    <label for="musteriOdemeDurumu">Müşteri Ödemesi:</label>
+                    <select id="musteriOdemeDurumu" onchange="hesapla()">
+                        <option value="Ödeme Alınmadı" selected>Ödeme Alınmadı</option>
+                        <option value="Kapora / Peşinat Alındı">Kapora / Peşinat Alındı</option>
+                        <option value="Tam Ödeme Alındı">Tam Ödeme Alındı</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="odemeYontemi">Ödeme Yöntemi:</label>
+                    <select id="odemeYontemi" onchange="hesapla()">
+                        <option value="Belirtilmedi" selected>Belirtilmedi</option>
+                        <option value="Nakit">Nakit</option>
+                        <option value="Havale / EFT">Havale / EFT</option>
+                        <option value="Kredi Kartı / POS">Kredi Kartı / POS</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="sonlandirmaDurumu">Sonlandırma:</label>
+                    <select id="sonlandirmaDurumu" onchange="hesapla()">
+                        <option value="Ödeme Yapılmadı" selected>Ödeme Yapılmadı</option>
+                        <option value="Kısmi Ödeme Yapıldı">Kısmi Ödeme Yapıldı</option>
+                        <option value="Sonlandırma Ödemesi Alındı / Yapıldı">Sonlandırma Ödemesi Alındı / Yapıldı</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-row"><span>Ara Toplam (Orijinal):</span><span id="araToplamOri">0.00 TL</span></div>
+        <div class="summary-row"><span>Ara Toplam (Muadil):</span><span id="araToplamMua">0.00 TL</span></div>
+        <div class="summary-row"><span>KDV (Orijinal / Muadil):</span><span id="kdvTutari">0.00 TL / 0.00 TL</span></div>
+        <div class="summary-row total"><span>Genel Toplam (Orijinal):</span><span id="genelToplamOri">0.00 TL</span></div>
+        <div class="summary-row total"><span>Genel Toplam (Muadil):</span><span id="genelToplamMua">0.00 TL</span></div>
+        <div class="summary-row" style="color:var(--success-color);"><strong>Muadil Tasarruf:</strong><span id="tasarrufTutari">0.00 TL</span></div>
     </div>
 
-    <div class="kart">
-      <h3>Kaydedilen Teklif Geçmişi</h3>
-      <table>
+    <h3>Teklif Önizlemesi</h3>
+    <div class="preview-box" id="onizlemeMetni"></div>
+
+    <div class="actions">
+        <button type="button" class="btn btn-primary" onclick="kopyala()">Metni Kopyala</button>
+        <a id="whatsappLinki" class="btn btn-whatsapp" href="#" target="_blank" onclick="teklifiKaydet(true)">WhatsApp'ta Gönder</a>
+        <button type="button" class="btn btn-pdf" onclick="pdfYazdir()">Yazdır / PDF Kaydet</button>
+        <button type="button" class="btn btn-save" onclick="teklifiKaydet(false)">Buluta ve Geçmişe Kaydet</button>
+        <button type="button" class="btn" style="background:#6c757d; color:#fff;" onclick="csvIndir()">CSV İndir</button>
+    </div>
+</div>
+
+<div class="container hidden" id="musteriGecmisEkrani">
+    <div class="sayfa-ust-bar">
+        <h2 style="margin:0;">📋 Müşteri ve Teklif Geçmişi</h2>
+        <button type="button" class="btn btn-primary" onclick="sayfaGecis('ana')">← Ana Sayfaya Dön</button>
+    </div>
+    <div class="ozet-kartlar">
+        <div class="ozet-kart"><span>Toplam Kayıt</span><strong id="ozetKayitSayisi">0</strong></div>
+        <div class="ozet-kart"><span>Ödeme Alınan</span><strong id="ozetMusteriOdeme">0</strong></div>
+        <div class="ozet-kart"><span>Sonlandırma Tamam</span><strong id="ozetSonlandirmaOdeme">0</strong></div>
+    </div>
+    <input type="text" id="gecmisArama" placeholder="Müşteri, plaka veya araç ara..." oninput="gecmisTablosunuGuncelle()">
+    <table>
         <thead>
-          <tr>
-            <th>Tarih</th>
-            <th>Müşteri</th>
-            <th>Plaka</th>
-            <th>Toplam</th>
-          </tr>
+            <tr><th>Tarih</th><th>Müşteri</th><th>Araç / Plaka</th><th>Orijinal / Muadil</th><th>Ödeme</th><th>İşlem</th></tr>
         </thead>
-        <tbody id="gecmis-listesi"></tbody>
-      </table>
-    </div>
-  </main>
+        <tbody id="gecmisGovde"></tbody>
+    </table>
+</div>
 
-  <script>
+<div id="yazdirmaAlani"></div>
+
+<script>
     const SUPABASE_URL = "https://digjsfmigulnukjbnqyg.supabase.co";
-
     const SUPABASE_ANON_KEY = "sb_publishable_ah4HQ3ZTkKAKrhLbN6YjCA__8cvbL8y";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    let aktifUser = null;
+    let kalemler = [];
+    let bulutGecmis = [];
 
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    const girisPaneli = document.getElementById("giris-paneli");
-    const uygulamaPaneli = document.getElementById("uygulama-paneli");
-    const girisEmail = document.getElementById("giris-email");
-    const girisSifre = document.getElementById("giris-sifre");
-    const girisBtn = document.getElementById("giris-btn");
-    const cikisBtn = document.getElementById("cikis-btn");
-    const girisDurum = document.getElementById("giris-durum");
-    const aktifKullanici = document.getElementById("aktif-kullanici");
-
-    const kalemListesi = document.getElementById("kalem-listesi");
-    const genelToplamEl = document.getElementById("genel-toplam");
-    const gecmisListesi = document.getElementById("gecmis-listesi");
-    const kayitDurum = document.getElementById("kayit-durum");
-
-    let aktifKalemler = [];
-    let mevcutKullanici = null;
-
-    function durumYaz(el, mesaj, tip = "") {
-      el.textContent = mesaj;
-      el.className = `durum-mesaj ${tip}`.trim();
+    function escapeAttr(v) {
+        return String(v ?? "").replace(/&/g, "&").replace(/"/g, """).replace(/</g, "<").replace(/>/g, ">");
     }
 
-    function kalemleriCiz() {
-      kalemListesi.innerHTML = "";
-      let toplam = 0;
-
-      aktifKalemler.forEach((item, index) => {
-        toplam += Number(item.fiyat) || 0;
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${item.ad}</td>
-          <td>${Number(item.fiyat).toLocaleString("tr-TR")} TL</td>
-          <td><button class="tehlike" type="button" data-index="${index}">Sil</button></td>
-        `;
-        kalemListesi.appendChild(tr);
-      });
-
-      genelToplamEl.textContent = `Toplam: ${toplam.toLocaleString("tr-TR")} TL`;
+    function showAlert(msg, type = "error") {
+        const el = document.getElementById("globalAlert");
+        el.textContent = msg;
+        el.className = "alert " + (type === "success" ? "alert-success" : "alert-error");
+        el.classList.remove("hidden");
+        setTimeout(() => el.classList.add("hidden"), 4500);
     }
 
-    kalemListesi.addEventListener("click", (e) => {
-      if (e.target.matches("button[data-index]")) {
-        const idx = Number(e.target.dataset.index);
-        aktifKalemler.splice(idx, 1);
-        kalemleriCiz();
-      }
-    });
-
-    document.getElementById("hazir-ekle-btn").addEventListener("click", () => {
-      const val = document.getElementById("hazir-islem").value;
-      if (!val) return;
-      const [ad, fiyat] = val.split("|");
-      aktifKalemler.push({ ad, fiyat: Number(fiyat) });
-      kalemleriCiz();
-    });
-
-    document.getElementById("kalem-ekle-btn").addEventListener("click", () => {
-      const ad = document.getElementById("kalem-ad").value.trim();
-      const fiyat = Number(document.getElementById("kalem-fiyat").value);
-      if (!ad || Number.isNaN(fiyat) || fiyat <= 0) {
-        durumYaz(kayitDurum, "Geçerli bir kalem adı ve tutar girin.", "hata");
-        return;
-      }
-      aktifKalemler.push({ ad, fiyat });
-      document.getElementById("kalem-ad").value = "";
-      document.getElementById("kalem-fiyat").value = "";
-      durumYaz(kayitDurum, "");
-      kalemleriCiz();
-    });
-
-    async function gecmisiYukle() {
-      if (!mevcutKullanici) return;
-      const { data, error } = await supabaseClient
-        .from("teklifler")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(20);
-
-      if (error) {
-        durumYaz(kayitDurum, `Geçmiş yüklenemedi: ${error.message}`, "hata");
-        return;
-      }
-
-      gecmisListesi.innerHTML = "";
-      (data || []).forEach((row) => {
-        const tr = document.createElement("tr");
-        const tarih = row.created_at ? new Date(row.created_at).toLocaleString("tr-TR") : "-";
-        tr.innerHTML = `
-          <td>${tarih}</td>
-          <td>${row.musteri_adi || "-"}</td>
-          <td>${row.arac_plaka || "-"}</td>
-          <td>${Number(row.toplam_tutar || 0).toLocaleString("tr-TR")} TL</td>
-        `;
-        gecmisListesi.appendChild(tr);
-      });
+    async function initAuth() {
+        const { data } = await db.auth.getSession();
+        if (data?.session?.user) {
+            aktifUser = data.session.user;
+            ekraniAc();
+        }
+        db.auth.onAuthStateChange((_e, session) => {
+            aktifUser = session?.user || null;
+            if (aktifUser) ekraniAc();
+            else {
+                document.getElementById("giris-paneli").classList.remove("hidden");
+                document.getElementById("anaUygulama").classList.add("hidden");
+                document.getElementById("musteriGecmisEkrani").classList.add("hidden");
+            }
+        });
     }
-
-    document.getElementById("teklif-kaydet-btn").addEventListener("click", async () => {
-      if (!mevcutKullanici) return;
-      const musteriAdi = document.getElementById("musteri-adi").value.trim();
-      const aracPlaka = document.getElementById("arac-plaka").value.trim().toUpperCase();
-      const aracModel = document.getElementById("arac-model").value.trim();
-      const toplamTutar = aktifKalemler.reduce((acc, item) => acc + (Number(item.fiyat) || 0), 0);
-
-      if (!musteriAdi || !aracPlaka) {
-        durumYaz(kayitDurum, "Müşteri adı ve plaka zorunludur.", "hata");
-        return;
-      }
-
-      const { error } = await supabaseClient.from("teklifler").insert({
-        user_id: mevcutKullanici.id,
-        musteri_adi: musteriAdi,
-        arac_plaka: aracPlaka,
-        arac_model: aracModel,
-        kalemler: aktifKalemler,
-        toplam_tutar: toplamTutar
-      });
-
-      if (error) {
-        durumYaz(kayitDurum, `Kayıt hatası: ${error.message}`, "hata");
-        return;
-      }
-
-      durumYaz(kayitDurum, "Teklif Supabase'e kaydedildi.", "basari");
-      aktifKalemler = [];
-      kalemleriCiz();
-      await gecmisiYukle();
-    });
 
     async function girisYap() {
-      const email = girisEmail.value.trim();
-      const password = girisSifre.value;
-
-      if (!email || !password) {
-        durumYaz(girisDurum, "E-posta ve şifre girin.", "hata");
-        return;
-      }
-
-      girisBtn.disabled = true;
-      durumYaz(girisDurum, "Giriş yapılıyor...");
-
-      const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email,
-        password
-      });
-
-      girisBtn.disabled = false;
-
-      if (error) {
-        durumYaz(girisDurum, `Giriş başarısız: ${error.message}`, "hata");
-        return;
-      }
-
-      durumYaz(girisDurum, "Giriş başarılı.", "basari");
-      await oturumGuncelle(data.session);
+        const email = document.getElementById("email-input").value.trim();
+        const password = document.getElementById("sifre-input").value;
+        const { error } = await db.auth.signInWithPassword({ email, password });
+        if (error) showAlert("Giriş hatası: " + error.message);
     }
 
-    girisBtn.addEventListener("click", girisYap);
-    girisSifre.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") girisYap();
-    });
-
-    cikisBtn.addEventListener("click", async () => {
-      await supabaseClient.auth.signOut();
-      await oturumGuncelle(null);
-    });
-
-    async function oturumGuncelle(session) {
-      mevcutKullanici = session?.user || null;
-      if (mevcutKullanici) {
-        girisPaneli.style.display = "none";
-        uygulamaPaneli.style.display = "block";
-        aktifKullanici.textContent = `Oturum: ${mevcutKullanici.email}`;
-        await gecmisiYukle();
-      } else {
-        uygulamaPaneli.style.display = "none";
-        girisPaneli.style.display = "flex";
-        aktifKullanici.textContent = "";
-        gecmisListesi.innerHTML = "";
-      }
+    async function cikisYap() {
+        await db.auth.signOut();
     }
 
-    supabaseClient.auth.onAuthStateChange((_event, session) => {
-      oturumGuncelle(session);
+    function ekraniAc() {
+        document.getElementById("giris-paneli").classList.add("hidden");
+        document.getElementById("anaUygulama").classList.remove("hidden");
+        document.getElementById("oturumBilgisi").textContent = "(" + (aktifUser?.email || "") + ")";
+        servisBilgisiYukle();
+        hesapla();
+        buluttanYukle();
+    }
+
+    function sayfaGecis(hedef) {
+        document.getElementById("anaUygulama").classList.toggle("hidden", hedef !== "ana");
+        document.getElementById("musteriGecmisEkrani").classList.toggle("hidden", hedef !== "gecmis");
+        if (hedef === "gecmis") buluttanYukle();
+    }
+
+    function servisAyarToggle() {
+        const el = document.getElementById("servisAyarIcerik");
+        const ok = document.getElementById("servisAyarOk");
+        const kapalı = el.style.display === "none";
+        el.style.display = kapalı ? "block" : "none";
+        ok.textContent = kapalı ? "▼" : "▶";
+    }
+
+    function onarimSekmeToggle() {
+        const el = document.getElementById("onarimSekmeIcerik");
+        const ok = document.getElementById("onarimSekmeOk");
+        el.classList.toggle("acik");
+        ok.textContent = el.classList.contains("acik") ? "▼ Seçenekleri Gizle" : "▶ Seçenekleri Göster";
+    }
+
+    function servisBilgisiKaydet() {
+        const veri = {
+            adi: document.getElementById("servisAdi").value,
+            yetkili: document.getElementById("yetkiliAdi").value,
+            tel: document.getElementById("servisTelefon").value,
+            adres: document.getElementById("servisAdresIban").value
+        };
+        try { localStorage.setItem("oto_servis_kimlik", JSON.stringify(veri)); } catch (_) {}
+        hesapla();
+    }
+
+    function servisBilgisiYukle() {
+        try {
+            const veri = JSON.parse(localStorage.getItem("oto_servis_kimlik") || "null");
+            if (!veri) return;
+            document.getElementById("servisAdi").value = veri.adi || "";
+            document.getElementById("yetkiliAdi").value = veri.yetkili || "";
+            document.getElementById("servisTelefon").value = veri.tel || "";
+            document.getElementById("servisAdresIban").value = veri.adres || "";
+        } catch (_) {}
+    }
+
+    document.getElementById("hizliNot").addEventListener("keypress", function(e) {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        this.value.split(/[,;\n]/).map(s => s.trim()).filter(Boolean).forEach(parca => {
+            const m = parca.match(/^(.*?)\s*(\d+(?:[.,]\d+)?)$/);
+            const isim = m ? m[1].trim() : parca;
+            const f1 = m ? parseFloat(m[2].replace(",", ".")) : 0;
+            ekleHizliSablon(isim || "İşlem", "Orijinal", f1, "Muadil", Math.round(f1 * 0.7));
+        });
+        this.value = "";
     });
 
-    (async () => {
-      const { data } = await supabaseClient.auth.getSession();
-      await oturumGuncelle(data.session);
-    })();
-  </script>
+    function ekleHizliSablon(isim, tur1, fiyat1, tur2, fiyat2) {
+        kalemler.push({ id: Date.now() + Math.random(), isim, tur1, fiyat1: Number(fiyat1) || 0, tur2, fiyat2: Number(fiyat2) || 0 });
+        tabloyuGuncelle();
+        hesapla();
+    }
+
+    function kalemSil(id) {
+        kalemler = kalemler.filter(k => k.id !== id);
+        tabloyuGuncelle();
+        hesapla();
+    }
+
+    function tabloyuGuncelle() {
+        const govde = document.getElementById("kalemGovde");
+        govde.innerHTML = kalemler.map(k => `
+            <tr>
+                <td><input type="text" value="${escapeAttr(k.isim)}" oninput="kalemGuncelle(${k.id}, 'isim', this.value)"></td>
+                <td>
+                    <select onchange="kalemGuncelle(${k.id}, 'tur1', this.value)">
+                        <option value="Orijinal" ${k.tur1 === "Orijinal" ? "selected" : ""}>Orijinal</option>
+                        <option value="İşçilik" ${k.tur1 === "İşçilik" ? "selected" : ""}>İşçilik</option>
+                    </select>
+                </td>
+                <td><input type="number" value="${k.fiyat1}" oninput="kalemGuncelle(${k.id}, 'fiyat1', parseFloat(this.value) || 0)"></td>
+                <td>
+                    <div style="display:flex; gap:6px;">
+                        <select style="width:auto;" onchange="kalemGuncelle(${k.id}, 'tur2', this.value)">
+                            <option value="Muadil" ${k.tur2 === "Muadil" ? "selected" : ""}>Muadil</option>
+                            <option value="" ${k.tur2 === "" ? "selected" : ""}>Yok</option>
+                        </select>
+                        <input type="number" value="${k.fiyat2}" ${k.tur2 === "" ? "disabled" : ""} oninput="kalemGuncelle(${k.id}, 'fiyat2', parseFloat(this.value) || 0)">
+                    </div>
+                </td>
+                <td><button type="button" class="btn btn-sm btn-danger" onclick="kalemSil(${k.id})">Sil</button></td>
+            </tr>
+        `).join("");
+    }
+
+    function kalemGuncelle(id, alan, deger) {
+        const k = kalemler.find(x => x.id === id);
+        if (!k) return;
+        k[alan] = deger;
+        if (alan === "tur2") tabloyuGuncelle();
+        hesapla();
+    }
+
+    function hesapla() {
+        const araOri = kalemler.reduce((s, k) => s + (Number(k.fiyat1) || 0), 0);
+        const araMua = kalemler.reduce((s, k) => s + (k.tur2 !== "" ? (Number(k.fiyat2) || 0) : (Number(k.fiyat1) || 0)), 0);
+        const kdvOrani = parseFloat(document.getElementById("kdvOrani").value) || 0;
+        const kdvOri = araOri * kdvOrani;
+        const kdvMua = araMua * kdvOrani;
+        const topOri = araOri + kdvOri;
+        const topMua = araMua + kdvMua;
+
+        document.getElementById("araToplamOri").textContent = araOri.toFixed(2) + " TL";
+        document.getElementById("araToplamMua").textContent = araMua.toFixed(2) + " TL";
+        document.getElementById("kdvTutari").textContent = kdvOri.toFixed(2) + " TL / " + kdvMua.toFixed(2) + " TL";
+        document.getElementById("genelToplamOri").textContent = topOri.toFixed(2) + " TL";
+        document.getElementById("genelToplamMua").textContent = topMua.toFixed(2) + " TL";
+        document.getElementById("tasarrufTutari").textContent = Math.max(0, topOri - topMua).toFixed(2) + " TL";
+
+        const firma = document.getElementById("servisAdi").value.trim() || "OTO SERVİS TEKLİFİ";
+        const yetkili = document.getElementById("yetkiliAdi").value.trim();
+        const musteri = document.getElementById("musteriAdi").value.trim() || "-";
+        const arac = document.getElementById("aracBilgi").value.trim() || "-";
+        const plaka = document.getElementById("plaka").value.trim().toUpperCase() || "-";
+        const kalemSatir = kalemler.map(k => `• ${k.isim || "İşlem"}: Ori ${k.fiyat1} TL${k.tur2 !== "" ? " / Mua " + k.fiyat2 + " TL" : ""}`).join("\n");
+
+        const metin = [
+            `=== ${firma.toUpperCase()} ===`,
+            yetkili ? `Yetkili: ${yetkili}` : "",
+            `Müşteri: ${musteri} | Araç: ${arac} (${plaka})`,
+            kalemSatir || "• Henüz kalem eklenmedi",
+            `Genel Toplam: Ori ${topOri.toFixed(2)} TL | Mua ${topMua.toFixed(2)} TL`,
+            `Ödeme: ${document.getElementById("musteriOdemeDurumu").value} (${document.getElementById("odemeYontemi").value})`,
+            `Geçerlilik: ${document.getElementById("gecerlilikSuresi").value}`
+        ].filter(Boolean).join("\n");
+
+        document.getElementById("onizlemeMetni").textContent = metin;
+
+        let tel = document.getElementById("telefonNo").value.replace(/\D/g, "");
+        if (tel.startsWith("0")) tel = "90" + tel.slice(1);
+        else if (tel.length === 10 && tel.startsWith("5")) tel = "90" + tel;
+        const wa = document.getElementById("whatsappLinki");
+        if (tel) {
+            wa.href = `https://wa.me/${tel}?text=${encodeURIComponent(metin)}`;
+            wa.classList.remove("hidden");
+        } else {
+            wa.classList.add("hidden");
+        }
+    }
+
+    async function teklifiKaydet(sessiz = false) {
+        if (!aktifUser) return;
+        const musteri_adi = document.getElementById("musteriAdi").value.trim();
+        const plaka = document.getElementById("plaka").value.trim().toUpperCase();
+        if (!musteri_adi || !plaka) {
+            if (!sessiz) showAlert("Müşteri adı ve plaka zorunludur.");
+            return;
+        }
+        const arac = document.getElementById("aracBilgi").value.trim();
+        const araOri = kalemler.reduce((s, k) => s + (Number(k.fiyat1) || 0), 0);
+        const araMua = kalemler.reduce((s, k) => s + (k.tur2 !== "" ? (Number(k.fiyat2) || 0) : (Number(k.fiyat1) || 0)), 0);
+        const kdv = parseFloat(document.getElementById("kdvOrani").value) || 0;
+
+        const payload = {
+            user_id: aktifUser.id,
+            musteri_adi,
+            musteri_tel: document.getElementById("telefonNo").value.trim(),
+            plaka,
+            arac_model: arac,
+            arac_bilgisi: arac,
+            kalemler,
+            toplam: araOri * (1 + kdv),
+            toplam_muadil: araMua * (1 + kdv),
+            kdv_orani: kdv * 100,
+            kapora_orani: (parseFloat(document.getElementById("pesinatOrani").value) || 0) * 100,
+            gecerlilik_suresi: document.getElementById("gecerlilikSuresi").value,
+            musteri_odemesi: document.getElementById("musteriOdemeDurumu").value,
+            odeme_yontemi: document.getElementById("odemeYontemi").value,
+            sonlandirma_durumu: document.getElementById("sonlandirmaDurumu").value,
+            firma_bilgisi: {
+                adi: document.getElementById("servisAdi").value.trim(),
+                yetkili: document.getElementById("yetkiliAdi").value.trim(),
+                tel: document.getElementById("servisTelefon").value.trim(),
+                adres: document.getElementById("servisAdresIban").value.trim()
+            }
+        };
+
+        const { error } = await db.from("teklifler").insert([payload]);
+        if (error) showAlert("Kayıt hatası: " + error.message);
+        else {
+            if (!sessiz) showAlert("Teklif buluta kaydedildi.", "success");
+            buluttanYukle();
+        }
+    }
+
+    async function buluttanYukle() {
+        if (!aktifUser) return;
+        const { data, error } = await db.from("teklifler").select("*").order("created_at", { ascending: false });
+        if (error) { showAlert("Geçmiş yüklenemedi: " + error.message); return; }
+        bulutGecmis = data || [];
+        gecmisTablosunuGuncelle();
+    }
+
+    function gecmisTablosunuGuncelle() {
+        const filtre = (document.getElementById("gecmisArama")?.value || "").trim().toLowerCase();
+        const liste = bulutGecmis.filter(r => !filtre || [r.musteri_adi, r.plaka, r.arac_model, r.arac_bilgisi].join(" ").toLowerCase().includes(filtre));
+
+        document.getElementById("ozetKayitSayisi").textContent = String(bulutGecmis.length);
+        document.getElementById("ozetMusteriOdeme").textContent = String(bulutGecmis.filter(r => (r.musteri_odemesi || "").includes("Alındı")).length);
+        document.getElementById("ozetSonlandirmaOdeme").textContent = String(bulutGecmis.filter(r => (r.sonlandirma_durumu || "").includes("Alındı") || (r.sonlandirma_durumu || "").includes("Yapıldı")).length);
+
+        document.getElementById("gecmisGovde").innerHTML = liste.length ? liste.map(r => `
+            <tr>
+                <td>${r.created_at ? new Date(r.created_at).toLocaleDateString("tr-TR") : "-"}</td>
+                <td>${escapeAttr(r.musteri_adi)}</td>
+                <td>${escapeAttr(r.arac_model || r.arac_bilgisi || "-")} (${escapeAttr(r.plaka)})</td>
+                <td>${Number(r.toplam || 0).toFixed(2)} / ${Number(r.toplam_muadil ?? r.toplam ?? 0).toFixed(2)} TL</td>
+                <td>${escapeAttr(r.musteri_odemesi || "Ödeme Alınmadı")}</td>
+                <td>
+                    <button type="button" class="btn btn-sm btn-pdf" onclick="kayitYukle('${r.id}')">Yükle</button>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="kayitSil('${r.id}')">Sil</button>
+                </td>
+            </tr>
+        `).join("") : `<tr><td colspan="6" style="text-align:center;">Kayıt bulunamadı.</td></tr>`;
+    }
+
+    function kayitYukle(id) {
+        const r = bulutGecmis.find(x => String(x.id) === String(id));
+        if (!r) return;
+        document.getElementById("musteriAdi").value = r.musteri_adi || "";
+        document.getElementById("telefonNo").value = r.musteri_tel || "";
+        document.getElementById("aracBilgi").value = r.arac_model || r.arac_bilgisi || "";
+        document.getElementById("plaka").value = r.plaka || "";
+        kalemler = Array.isArray(r.kalemler) ? r.kalemler : [];
+        tabloyuGuncelle();
+        hesapla();
+        sayfaGecis("ana");
+    }
+
+    async function kayitSil(id) {
+        const { error } = await db.from("teklifler").delete().eq("id", id);
+        if (error) showAlert("Silme hatası: " + error.message);
+        else buluttanYukle();
+    }
+
+    function kopyala() {
+        const metin = document.getElementById("onizlemeMetni").textContent;
+        navigator.clipboard?.writeText(metin).then(() => showAlert("Metin kopyalandı.", "success")).catch(() => showAlert("Kopyalama izni verilmedi."));
+    }
+
+    function pdfYazdir() {
+        document.getElementById("yazdirmaAlani").innerHTML = `<pre style="white-space:pre-wrap; font-family:inherit;">${escapeAttr(document.getElementById("onizlemeMetni").textContent)}</pre>`;
+        window.print();
+    }
+
+    function csvIndir() {
+        const satirlar = [
+            "Musteri;Plaka;Arac;Orijinal;Muadil",
+            `${document.getElementById("musteriAdi").value};${document.getElementById("plaka").value};${document.getElementById("aracBilgi").value};${document.getElementById("genelToplamOri").textContent};${document.getElementById("genelToplamMua").textContent}`
+        ];
+        const blob = new Blob(["\uFEFF" + satirlar.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "teklif.csv";
+        a.click();
+    }
+
+    initAuth();
+</script>
 </body>
 </html>
